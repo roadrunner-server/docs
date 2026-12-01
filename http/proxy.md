@@ -49,7 +49,7 @@ http:
 {% endcode %}
 
 {% hint style="info" %}
-`X-Forwarded-For` uses the first value before a comma. `Forwarded` uses the first `for=` value and removes its surrounding quotes. All other headers, including custom headers, are used without changing their values.
+`X-Forwarded-For` uses the first value before a comma. `Forwarded` uses the first `for=` value and removes surrounding quotes. For port-less IPv6 addresses such as `for="[2001:db8:cafe::17]"`, `Forwarded` also removes outer brackets. Values with a port, such as `for="[2001:db8:cafe::17]:4711"`, keep their brackets. Other headers keep their raw values.
 {% endhint %}
 
 {% hint style="warning" %}

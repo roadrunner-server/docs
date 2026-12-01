@@ -4,7 +4,7 @@ These guides describe RoadRunner v3 with v6 plugins.
 
 ## Requirements
 
-- Go `1.27.3` or later for the v3.2.0 source build.
+- Go `1.27.4` or later for the v3.3.0 source build.
 - PHP `8.5` with the `sockets` extension for the examples.
 - Composer 2 for PHP dependencies.
 - `curl` and `tar` to download and extract archives.
@@ -20,15 +20,15 @@ composer --version
 
 ## Pre-built Binaries
 
-Download RoadRunner `v3.2.0` from the [GitHub release page](https://github.com/roadrunner-server/roadrunner/releases/tag/v3.2.0). Select the archive for your operating system and architecture. Extract `rr` into your application directory. On Windows, extract `rr.exe` from the `.zip` archive.
+Download RoadRunner `v3.3.0` from the [GitHub release page](https://github.com/roadrunner-server/roadrunner/releases/tag/v3.3.0). Select the archive for your operating system and architecture. Extract `rr` into your application directory. On Windows, extract `rr.exe` from the `.zip` archive.
 
 For Linux AMD64, run:
 
 ```bash
-curl --fail --location --output roadrunner-3.2.0-linux-amd64.tar.gz \
-  https://github.com/roadrunner-server/roadrunner/releases/download/v3.2.0/roadrunner-3.2.0-linux-amd64.tar.gz
-tar -xzf roadrunner-3.2.0-linux-amd64.tar.gz --strip-components=1 \
-  roadrunner-3.2.0-linux-amd64/rr
+curl --fail --location --output roadrunner-3.3.0-linux-amd64.tar.gz \
+  https://github.com/roadrunner-server/roadrunner/releases/download/v3.3.0/roadrunner-3.3.0-linux-amd64.tar.gz
+tar -xzf roadrunner-3.3.0-linux-amd64.tar.gz --strip-components=1 \
+  roadrunner-3.3.0-linux-amd64/rr
 ./rr --version
 ```
 
@@ -41,17 +41,17 @@ RoadRunner provides `.deb` and `.rpm` packages for Linux on `amd64` and `arm64`.
 Starting with v3.2.0, the Debian package name is `roadrunner`. If you installed an older package with a version in its name, remove that package before you install `roadrunner`. Both packages install `/usr/bin/rr`.
 
 ```bash
-curl --fail --location --output roadrunner-3.2.0-linux-amd64.deb \
-  https://github.com/roadrunner-server/roadrunner/releases/download/v3.2.0/roadrunner-3.2.0-linux-amd64.deb
-sudo dpkg -i roadrunner-3.2.0-linux-amd64.deb
+curl --fail --location --output roadrunner-3.3.0-linux-amd64.deb \
+  https://github.com/roadrunner-server/roadrunner/releases/download/v3.3.0/roadrunner-3.3.0-linux-amd64.deb
+sudo dpkg -i roadrunner-3.3.0-linux-amd64.deb
 ```
 
 ### Fedora, RHEL, and openSUSE
 
 ```bash
-curl --fail --location --output roadrunner-3.2.0-linux-amd64.rpm \
-  https://github.com/roadrunner-server/roadrunner/releases/download/v3.2.0/roadrunner-3.2.0-linux-amd64.rpm
-sudo rpm -U roadrunner-3.2.0-linux-amd64.rpm
+curl --fail --location --output roadrunner-3.3.0-linux-amd64.rpm \
+  https://github.com/roadrunner-server/roadrunner/releases/download/v3.3.0/roadrunner-3.3.0-linux-amd64.rpm
+sudo rpm -U roadrunner-3.3.0-linux-amd64.rpm
 ```
 
 ### macOS
@@ -69,7 +69,7 @@ Community maintainers update the Homebrew formula outside the release workflow, 
 Run these commands from your application directory. The build uses the plugin versions in the downloaded `go.mod` and produces `./rr` for the host operating system and architecture. Set `RR_REF` to a full commit SHA when you need a repeatable build.
 
 ```bash
-RR_REF=v3.2.0
+RR_REF=v3.3.0
 curl --fail --location --output rr-source.tar.gz \
   "https://github.com/roadrunner-server/roadrunner/archive/${RR_REF}.tar.gz"
 mkdir rr-source
@@ -84,13 +84,13 @@ Inspect the compiled module versions with `go version -m ./rr`. Keep the source 
 
 ## Docker
 
-Use the official image `ghcr.io/roadrunner-server/roadrunner:3.2.0`. The [Docker guide](../app-server/docker.md#build-the-application-image) shows how to copy its binary into a PHP application image. Use `3.2` for the latest patch release in the 3.2 series or `3` for the latest v3 release.
+Use the official image `ghcr.io/roadrunner-server/roadrunner:3.3.0`. The [Docker guide](../app-server/docker.md#build-the-application-image) shows how to copy its binary into a PHP application image. Use `3.3` for the latest patch release in the 3.3 series or `3` for the latest v3 release.
 
 For a custom source build, set `CGO_ENABLED=0` and build for Linux and the container architecture. For example, add `GOOS=linux GOARCH=amd64` before `go` for a Linux AMD64 image. Run the version check on the target platform when you cross-compile. See [Build the RoadRunner Image](../app-server/docker.md#build-the-roadrunner-image) to package a custom binary.
 
 ## Composer
 
-The v3 metapackage is [`roadrunner/roadrunner`](https://packagist.org/packages/roadrunner/roadrunner). If your `composer.json` requires `spiral/roadrunner` for the server, change the package name to `roadrunner/roadrunner`. The `roadrunner/roadrunner` package publishes only v3 releases. When migrating from a calendar-version constraint such as `^2025.1`, update the constraint to `"^3.2"`. An existing constraint can stay if it already allows v3.2. The metapackage does not install the server binary.
+The v3 metapackage is [`roadrunner/roadrunner`](https://packagist.org/packages/roadrunner/roadrunner). If your `composer.json` requires `spiral/roadrunner` for the server, change the package name to `roadrunner/roadrunner`. The `roadrunner/roadrunner` package publishes only v3 releases. When migrating from a calendar-version constraint such as `^2025.1`, update the constraint to `"^3.3"`. An existing constraint can stay if it already allows v3.3. The metapackage does not install the server binary.
 
 Install the PHP packages needed by your worker. For an HTTP worker, run:
 

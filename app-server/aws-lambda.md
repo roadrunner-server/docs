@@ -2,6 +2,10 @@
 
 RoadRunner can run PHP as an AWS Lambda function.
 
+{% hint style="info" %}
+To run Temporal workflows and activities on AWS Lambda, use the built-in [Temporal AWS Lambda Mode](../workflow/temporal.md#aws-lambda-mode).
+{% endhint %}
+
 ## PHP Worker
 
 Use PHP `8.5` with the `sockets` extension and Composer 2. This worker returns an HTTP response for each invocation:

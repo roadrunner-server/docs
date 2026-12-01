@@ -63,7 +63,7 @@ probes:
 
 {% endcode %}
 
-The chart binds the status server to port `2114` in the pod. Liveness accepts active HTTP workers, including busy workers. Readiness requires at least one idle HTTP worker. During graceful shutdown, liveness remains successful and readiness fails. See [Health and Readiness checks](../lab/health.md).
+The chart binds the status server to port `2114` in the pod. Both liveness and readiness accept active HTTP workers, including busy workers. During graceful shutdown, liveness remains successful and readiness fails. See [Health and Readiness checks](../lab/health.md).
 
 ## Apply with Argo CD
 

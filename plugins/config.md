@@ -1,6 +1,6 @@
 # Config
 
-The config plugin reads configuration files and expands environment variables. Other plugins use it to read their settings.
+The config plugin reads configuration files and expands environment variables. Other plugins and the `endure` container settings read their configuration through this plugin.
 
 ## Configuration File Structure
 
@@ -30,7 +30,7 @@ The file-based configuration loader rejects a missing or non-string version. The
 
 ## Includes and overrides
 
-Use [`include`](../intro/config.md#include-configuration-files) to load additional files. The loader applies CLI `-o` values before includes, so an included section can replace an override. List values are replaced. Includes have no delete operation and do not load nested include lists.
+Use [`include`](../intro/config.md#include-configuration-files) to load additional files. The loader applies CLI `-o` values before includes, so an included leaf key can override a `-o` flag. Included files merge by leaf key and keep non-overridden keys in the same section. List values are replaced. Includes have no delete operation and do not load nested include lists.
 
 Each include is required. The config plugin does not support optional include objects. Use environment variables with defaults for values that differ between systems.
 
