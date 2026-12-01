@@ -30,9 +30,9 @@ To access the health check, use the following URL: `http://127.0.0.1:2114/health
 Repeat the `plugin` query parameter to check multiple plugins: `http://127.0.0.1:2114/health?plugin=http&plugin=grpc`. Names that do not support the check are skipped.
 {% endhint %}
 
-The `/health` endpoint calls each selected plugin's health check. For worker-pool checks, an active worker can be busy with a request. Use `/ready` to check for idle workers.
+The `/health` endpoint calls each selected plugin's health check. Worker-pool checks cover `http`, `grpc`, `jobs`, `centrifuge`, and `temporal`. A plugin reports `200` when at least one worker is active (`Ready` or `Working`). When no worker is active or a pool is uninitialized, the plugin reports `503`.
 
-If a checked plugin reports a status of `500` or higher, the HTTP response uses `unavailable_status_code` (`503` by default). The JSON response lists the checked plugins and their reported status or errors:
+The status server returns `unavailable_status_code` (`503` by default) when a checked plugin fails, returns nil status, is uninitialized, or reports status `500` or higher. It also returns `unavailable_status_code` when `?plugin=` matches no registered plugin. Each request writes response headers once. The JSON response lists the checked plugins and their reported status or errors:
 
 ```json
 [
@@ -53,7 +53,7 @@ If a checked plugin reports a status of `500` or higher, the HTTP response uses 
 
 To access the readiness check, use the following URL: `http://127.0.0.1:2114/ready`.
 
-For worker-pool checks, `/ready` returns `HTTP 200` when each checked plugin has at least one idle worker. If a checked pool has no ready workers, including when all workers are busy, the endpoint returns `unavailable_status_code` (`503` by default).
+For worker-pool checks, `/ready` returns HTTP `200` when each checked plugin has at least one active worker (`Ready` or `Working`). This applies to `http`, `grpc`, `jobs`, `centrifuge`, and `temporal`. Busy workers keep the instance ready so heavy traffic does not trigger unnecessary pod removals. If a checked pool is uninitialized or has no active workers, `/ready` returns `unavailable_status_code` (`503` by default).
 
 Like the health check, you can target a specific plugin using the `plugin` query parameter:
 
@@ -148,7 +148,7 @@ The health check endpoint serves the following purposes:
 
 ### Kubernetes Readiness and Liveness Probes
 
-Configure the liveness probe to use `/livez` and the readiness probe to use `/readyz`. Busy workers can fail readiness without failing liveness. During shutdown, readiness fails while liveness remains successful.
+Configure the liveness probe to use `/livez` and the readiness probe to use `/readyz`. Active workers that are busy handling requests pass both liveness and readiness. During graceful shutdown, `/readyz` returns `unavailable_status_code` while `/livez` returns `200`.
 
 Bind the status server to an address that Kubernetes can reach, such as `0.0.0.0:2114`:
 
