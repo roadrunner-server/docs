@@ -27,12 +27,12 @@ can change the address to any IP address and port number of your choice.
 To access the health check, use the following URL: `http://127.0.0.1:2114/health`. This URL will return the health status of all plugins that are enabled and support health probes. To specify a particular plugin, you need to use the `plugin` query parameter: `http://127.0.0.1:2114/health?plugin=http`. In that case, the health status of the `http` plugin will be returned.
 
 {% hint style="info" %}
-Repeat the `plugin` query parameter to check multiple plugins: `http://127.0.0.1:2114/health?plugin=http&plugin=grpc`. Names that do not support the check are skipped.
+Repeat the `plugin` query parameter to check multiple plugins: `http://127.0.0.1:2114/health?plugin=http&plugin=grpc`. The endpoint skips names that do not support the check when at least one requested plugin matches.
 {% endhint %}
 
 The `/health` endpoint calls each selected plugin's health check. Worker-pool checks cover `http`, `grpc`, `jobs`, `centrifuge`, and `temporal`. A plugin reports `200` when at least one worker is active (`Ready` or `Working`). When no worker is active or a pool is uninitialized, the plugin reports `503`.
 
-The status server returns `unavailable_status_code` (`503` by default) when a checked plugin fails, returns nil status, is uninitialized, or reports status `500` or higher. It also returns `unavailable_status_code` when `?plugin=` matches no registered plugin. Each request writes response headers once. The JSON response lists the checked plugins and their reported status or errors:
+The status server returns `unavailable_status_code` (default `503`) when a checked plugin fails, returns nil status, is uninitialized, or reports status `500` or higher. When `?plugin=` matches no plugin that supports the check (for example an unknown plugin name), the endpoint returns `unavailable_status_code` (default `503`) with an empty JSON array `[]`. Each request writes response headers once. The JSON response lists the checked plugins and their reported status or errors:
 
 ```json
 [
@@ -64,7 +64,7 @@ Like the health check, you can target a specific plugin using the `plugin` query
 Repeat the `plugin` query parameter to check multiple plugins: `http://127.0.0.1:2114/ready?plugin=http&plugin=grpc`.
 {% endhint %}
 
-The response format is the same JSON structure as the `/health` endpoint.
+The `/ready` endpoint uses the same `plugin` query rules, status codes, and JSON response format as `/health`.
 
 ## Kubernetes Endpoint Aliases
 
