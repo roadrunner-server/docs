@@ -12,6 +12,7 @@ as <https://onlineyamltools.com/convert-yaml-to-json>.
 
 Use the configuration reference for the RoadRunner revision you build:
 
+- [**.rr.yaml for v3.3.0**](https://github.com/roadrunner-server/roadrunner/blob/v3.3.0/.rr.yaml)
 - [**.rr.yaml for v3.2.0**](https://github.com/roadrunner-server/roadrunner/blob/v3.2.0/.rr.yaml)
 - [**.rr.yaml for v3.0.0**](https://github.com/roadrunner-server/roadrunner/blob/v3.0.0/.rr.yaml)
 
@@ -182,7 +183,7 @@ http:
 
 {% endcode %}
 
-An included value overrides a matching value from the main file or an earlier include. Values found only in the main file remain available. Included sections can also override values supplied with `-o`. Use complete sections when replacing an earlier include. Lists are replaced, not appended. Includes have no delete operation and do not process another `include` list recursively.
+An included leaf key overrides a matching leaf key from the main file, a `-o` flag, or an earlier include. Non-overridden keys in the same section remain available. Lists are replaced, not appended. Includes have no delete operation and do not process another `include` list recursively.
 
 Environment expansion also applies to included files:
 

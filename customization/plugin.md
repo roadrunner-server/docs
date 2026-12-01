@@ -307,7 +307,7 @@ func (cfg *Config) InitDefaults() {
 
 Endure calls `Serve()` synchronously. Start blocking work in a goroutine owned by the plugin, then return an error channel promptly. A blocking `Serve()` prevents the remaining plugins from starting and prevents container shutdown.
 
-`Stop(ctx)` must stop the service cooperatively and respect the context deadline. The `endure.grace_period` setting determines this deadline. Endure does not terminate plugin goroutines when the deadline expires.
+`Stop(ctx)` must stop the service cooperatively and respect the context deadline. Endure stops active plugins in reverse dependency order. Provider plugins such as the logger stop after dependent plugins finish stopping. RoadRunner loads the `endure` settings through the [config plugin](../plugins/config.md). As a result, `include`, `envfile`, environment expansion, and `-o` overrides apply to `endure`. The `endure.grace_period` setting determines the shutdown deadline. Endure does not terminate plugin goroutines when the deadline expires.
 
 {% code title=".rr.yaml" %}
 
