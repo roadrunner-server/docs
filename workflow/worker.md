@@ -45,6 +45,8 @@ A dynamic workflow handles workflow types that have no named registration in tha
 
 Use a PHP SDK version with [dynamic workflow support](https://github.com/temporalio/sdk-php/pull/774). The SDK must set the `dynamic` field to `true` in the workflow registration metadata. This is a worker registration option.
 
+When the PHP worker sets `versioning_behavior` on a dynamic workflow registration, RoadRunner sends it to the Temporal Go SDK through `LoadDynamicRuntimeOptions`. If the worker omits `versioning_behavior`, the dynamic workflow uses the worker's default versioning behavior.
+
 ## Worker Recovery
 
 After an activity worker exits, the pool replaces that worker without an explicit activity-pool reset. A workflow-worker exit still triggers a full reset and clears the sticky workflow cache so Temporal can replay workflow history.
