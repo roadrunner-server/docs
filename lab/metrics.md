@@ -47,7 +47,7 @@ Per-worker memory metrics have a `pid` label. Worker-state metrics have `pid` an
 
 The `http`, `grpc`, `jobs`, `temporal`, and `centrifuge` plugins export the general metrics. The `centrifuge` plugin uses the `rr_centrifugo` prefix, for example `rr_centrifugo_total_workers`.
 
-The general metrics count all workers in the pool. With [automatic scaling](../php/auto-scaling.md), `{{plugin}}_total_workers` includes the dynamically allocated workers. No metric reports the dynamic worker count separately. Compare `{{plugin}}_total_workers` with the configured `num_workers` to see the scaled-up part of the pool.
+The general metrics count all workers in the plugin, including dynamically allocated workers from [automatic scaling](../php/auto-scaling.md). No metric reports the dynamic worker count separately. For a single pool, compare `{{plugin}}_total_workers` with `num_workers` to see the scaled-up workers. When `num_workers` is `0`, the base pool size equals the host logical CPU count. When `jobs.pools` defines named pools, `rr_jobs_total_workers` sums all pools without a pool label. For Temporal, `rr_temporal_total_workers` counts both the workflow worker and the activity worker pool.
 
 ### Runtime Metrics
 
@@ -167,7 +167,7 @@ rate(rr_jobs_jobs_requeue[5m])
 
 The Temporal plugin exports two groups of metrics on two endpoints.
 
-The RoadRunner worker metrics describe the activity worker pool. They are the [general metrics](#general-metrics) with the `rr_temporal` prefix, for example `rr_temporal_total_workers`. The metrics plugin serves them on `metrics.address`.
+The RoadRunner worker metrics cover both the single workflow worker and the activity worker pool. They are the [general metrics](#general-metrics) with the `rr_temporal` prefix, for example `rr_temporal_total_workers`. The metrics plugin serves them on `metrics.address`.
 
 The Temporal Go SDK metrics describe workflows, activities, pollers, and requests to the Temporal server. Examples are `temporal_request`, `temporal_workflow_completed`, and `temporal_workflow_task_execution_latency`. The plugin passes them through [Tally](https://github.com/uber-go/tally) to a separate Prometheus endpoint on `temporal.metrics.prometheus.address`, or to StatsD. The full list is in the [SDK metrics reference](https://docs.temporal.io/references/sdk-metrics).
 

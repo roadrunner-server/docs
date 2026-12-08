@@ -8,12 +8,13 @@ Automatic scaling has been available since RoadRunner `2024.3`. It adds workers 
 
 ### Supported plugins
 
-- All plugins that support a worker pool are supported.
+- `http`, `jobs`, `centrifuge`, and `temporal` (activity workers only).
 
 ### Limitations
 
 - This feature is unavailable when running RoadRunner in debug mode (`*.pool.debug=true`).
-- This feature does not scale Temporal workflow workers; only activity workers are scaled.
+- The `grpc` plugin ignores `pool.dynamic_allocator`.
+- This feature scales only Temporal activity workers. It does not scale Temporal workflow workers.
 - The initial `num_workers` value cannot exceed 500. The combined base and additional worker count cannot exceed 2048.
 
 ### How it works
@@ -75,8 +76,8 @@ logs:
 
 ### Observability
 
-No metric reports the dynamic worker count separately. Use these signals from the [metrics plugin](../lab/metrics.md):
+No metric reports the dynamic worker count separately. Use these signals from the [metrics plugin](../lab/metrics.md) and server logs:
 
-- `{{plugin}}_total_workers`, for example `rr_http_total_workers`, counts all workers, including dynamically allocated workers. A value above `num_workers` is the scaled-up part of the pool. The [Grafana dashboards](../lab/dashboards/dashboards.md) plot this value over time next to `{{plugin}}_workers_working`.
-- `rr_http_no_free_workers_total` increments when a scale-up attempt adds no worker, or when the retry after a scale-up also times out. A request that gets a worker after a scale-up does not increment it.
-- At log level `debug`, the allocator logs each added and removed worker with the current dynamic worker count.
+- `{{plugin}}_total_workers`, for example `rr_http_total_workers`, counts all workers, including dynamically allocated workers. For a single pool, values above `num_workers` (or above the host logical CPU count when `num_workers` is `0`) are the scaled-up workers. When `jobs.pools` defines named pools, `rr_jobs_total_workers` sums all pools without a pool label. For Temporal, `rr_temporal_total_workers` includes both the single workflow worker and the activity worker pool. The [Grafana dashboards](../lab/dashboards/dashboards.md) plot `{{plugin}}_total_workers` over time next to `{{plugin}}_workers_ready` and `{{plugin}}_workers_working`.
+- `rr_http_no_free_workers_total` (exported by the `http_metrics` middleware) increments when a scale-up attempt adds no worker, or when the retry after a scale-up also times out. A request that gets a worker after a scale-up does not increment it.
+- At log level `debug`, the allocator logs each added and removed worker with the current dynamic worker count. At log level `warn`, it logs when an allocation trigger hits the one-second cooldown or when the pool reaches `max_workers`.
