@@ -3,7 +3,7 @@
 The logger plugin writes logs from RoadRunner plugins and PHP workers to standard error, standard output, or files. The `logs` section controls the format, minimum level, and output destinations.
 
 {% hint style="info" %}
-PHP worker standard error is logged at `info` level through the `server` channel. Set that channel to `info` or `debug` to retain worker output when the root level is higher:
+By default, RoadRunner logs PHP worker standard error at `info` level through the `server` channel. To format or filter PHP output separately from internal server and pool events, configure the `worker` channel under `logs.channels`:
 
 {% code title=".rr.yaml" %}
 
@@ -16,6 +16,9 @@ logs:
   channels:
     server:
       mode: production
+      level: info
+    worker:
+      mode: raw
       level: info
 ```
 
@@ -162,6 +165,36 @@ logs:
 {% endcode %}
 
 If a channel output cannot be opened, the logger reports the error through the root logger and uses the root settings for that channel. A disabled root logger hides this error. Check the root configuration when a channel file is missing. A root-output open error fails initialization.
+
+#### Worker Channel
+
+Use the `worker` channel to separate PHP worker standard error from internal `server` and worker pool logs. When you omit `logs.channels.worker` or set it to `null`, worker standard error uses the `server` channel.
+
+Set `worker` to `mode: raw` when your PHP application writes pre-formatted JSON logs to `php://stderr`. RoadRunner writes each PHP log record directly without wrapping it in a `server` JSON object. The `server` channel keeps structured metadata and severity. Set `worker` to `mode: off` to discard PHP standard error and keep internal `server` logs.
+
+{% code title=".rr.yaml" %}
+
+```yaml
+version: "3"
+
+logs:
+  mode: production
+  level: error
+  output: [ stdout ]
+  channels:
+    server:
+      mode: production
+      level: info
+      output: [ stdout ]
+    worker:
+      mode: raw
+      level: info
+      output: [ stdout ]
+```
+
+{% endcode %}
+
+Channel configurations do not inherit root `logs` fields. Set `output` and `level` explicitly inside `logs.channels.worker` when you override the defaults (`stderr` and `debug`).
 
 ## File Output
 
