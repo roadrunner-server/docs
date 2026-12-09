@@ -53,7 +53,7 @@ The status server returns `unavailable_status_code` (default `503`) when a check
 
 To access the readiness check, use the following URL: `http://127.0.0.1:2114/ready`.
 
-For worker-pool checks, `/ready` returns HTTP `200` when each checked plugin has at least one active worker (`Ready` or `Working`). This applies to `http`, `grpc`, `jobs`, `centrifuge`, and `temporal`. Busy workers keep the instance ready so heavy traffic does not trigger unnecessary pod removals. If a checked pool is uninitialized or has no active workers, `/ready` returns `unavailable_status_code` (`503` by default).
+For worker-pool checks, `/ready` returns HTTP `200` when each checked plugin has at least one idle worker in the `Ready` state. This applies to `http`, `grpc`, `jobs`, `centrifuge`, and `temporal`. If all workers are busy, or if a checked pool is uninitialized or has no ready workers, `/ready` returns `unavailable_status_code` (`503` by default).
 
 Like the health check, you can target a specific plugin using the `plugin` query parameter:
 
@@ -148,7 +148,7 @@ The health check endpoint serves the following purposes:
 
 ### Kubernetes Readiness and Liveness Probes
 
-Configure the liveness probe to use `/livez` and the readiness probe to use `/readyz`. Active workers that are busy handling requests pass both liveness and readiness. During graceful shutdown, `/readyz` returns `unavailable_status_code` while `/livez` returns `200`.
+Configure the liveness probe to use `/livez` and the readiness probe to use `/readyz`. Liveness succeeds when at least one worker is active (`Ready` or `Working`), and readiness requires at least one idle worker in the `Ready` state. During graceful shutdown, `/readyz` returns `unavailable_status_code` and `/livez` returns `200`.
 
 Bind the status server to an address that Kubernetes can reach, such as `0.0.0.0:2114`:
 
