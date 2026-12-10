@@ -2,7 +2,7 @@
 
 HTTP plugin is used to pass `HTTP`/`HTTPS`/`fCGI`/`HTTP2(h2c)`/`HTTP3` requests to the PHP worker.
 
-The RoadRunner v3 bundle includes [HTTP rate limiting](rate-limiter.md) with global, IP, or header keys and [Zstd response compression](zstd.md).
+The RoadRunner v3 bundle includes [HTTP JWT authentication](jwt.md), [HTTP rate limiting](rate-limiter.md) with global, IP, or header keys, and [Zstd response compression](zstd.md).
 
 ## Configuration reference
 
@@ -41,6 +41,7 @@ http:
   # Middleware names depend on the plugins in the build. Requests run left to right in v6.
   # The "zstd" middleware compresses responses for clients that accept Zstd.
   # The "rate_limiter" middleware uses http.rate_limiter settings.
+  # The "jwt" middleware uses http.jwt settings.
   #
   # Default value: []
   middleware: [ "headers", "gzip" ]
@@ -755,7 +756,7 @@ http:
 
 {% endcode %}
 
-The `headers`, `gzip`, `zstd`, `proxy_ip_parser`, and `rate_limiter` spans end before the next handler starts. They cover work before that call. Compression spans do not measure the full response compression time. The `static` span includes file serving when it handles the request. When it forwards the request, its span ends before the next handler starts.
+The `headers`, `gzip`, `zstd`, `proxy_ip_parser`, `rate_limiter`, and `jwt` spans end before the next handler starts. They cover work before that call. Compression spans do not measure the full response compression time. The `static` span includes file serving when it handles the request. When it forwards the request, its span ends before the next handler starts.
 
 The `sendfile` middleware uses a second span, `sendfile:post`, for work after the PHP response. The HTTP plugin's internal `http` span includes worker and response processing. The outer HTTP server span measures the request through the handlers that follow `otel`.
 

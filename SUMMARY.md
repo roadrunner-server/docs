@@ -88,6 +88,7 @@
 - [Headers and CORS](http/headers.md)
 - [Proxy IP parser](http/proxy.md)
 - [Rate limiter](http/rate-limiter.md)
+- [JWT authentication](http/jwt.md)
 - [Static files](http/static.md)
 - [X-Sendfile](http/sendfile.md)
 - [Streaming](http/resp-streaming.md)
