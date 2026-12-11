@@ -42,7 +42,7 @@ RoadRunner v3 uses [pool/v2](https://github.com/roadrunner-server/pool).
     # Default: 0 (no limit)
     max_queue_size: 0
 
-    # Timeout for worker allocation. Zero means 60s.
+    # Timeout for spawning a worker and for waiting for a free worker. Zero means 60s.
     #
     # Default: 60s
     allocate_timeout: 60s
@@ -104,7 +104,15 @@ RoadRunner v3 uses [pool/v2](https://github.com/roadrunner-server/pool).
 
 ## Timeouts and admission
 
-`allocate_timeout` limits worker allocation and each wait for a free worker. With [automatic scaling](auto-scaling.md), a request can wait again after a scale-up attempt. This setting does not limit PHP request execution. Set `supervisor.exec_ttl` to limit execution time. Without `exec_ttl`, canceling the caller's context does not stop normal pool execution in PHP.
+`allocate_timeout` (default `60s`; `0` also uses `60s`) controls three pool operations:
+
+- **Worker startup and respawn**: Each PHP worker has up to `allocate_timeout` to start the process and complete the initial Goridge PID handshake. During pool startup and `reset`, RoadRunner starts workers in parallel with one `allocate_timeout` window per worker. During a respawn after a worker exits or during a manual or dynamic scale-up, RoadRunner retries a failed spawn once per second until `allocate_timeout` elapses. In `pool.debug` mode, `allocate_timeout` applies only to spawning the per-request worker.
+- **Waiting for a free worker**: When all workers are busy, each incoming request waits concurrently up to `allocate_timeout` for a worker in the `Ready` state. The wait ends earlier if the caller context expires, when the plugin passes a request context (such as `grpc`, `centrifuge`, or Temporal activities; `http` and `tcp` pass a background context). Without `dynamic_allocator`, the pool returns `NoFreeWorkers` when the wait expires.
+- **Automatic scale-up trigger**: With [automatic scaling](auto-scaling.md), RoadRunner starts a scale-up attempt only after a wait for a free worker reaches `allocate_timeout`. After a scale-up attempt adds workers or hits the one-second cooldown, the request waits again for up to `allocate_timeout`.
+
+Set `allocate_timeout` higher than your worst-case PHP worker startup and handshake time so startup, `reset`, respawns, and scale-up batches succeed. When `dynamic_allocator` is enabled, keep `allocate_timeout` close to that safe startup margin instead of leaving the `60s` default; see [Tuning allocation timeout](auto-scaling.md#tuning-allocation-timeout).
+
+`allocate_timeout` does not limit PHP request execution. Set `supervisor.exec_ttl` to limit execution time. Without `exec_ttl`, canceling the caller's context does not stop normal pool execution in PHP.
 
 For a stream, `exec_ttl` applies separately to each read, not to the entire stream. `stream_timeout` applies to stream cancellation.
 

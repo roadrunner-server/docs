@@ -566,7 +566,7 @@ grpc:
     # Default: 0
     max_jobs: 0
 
-    # Timeout for worker allocation. Zero means 60s.
+    # Timeout for spawning a worker and for waiting for a free worker. Zero means 60s.
     #
     # Default: 60s
     allocate_timeout: 60s
