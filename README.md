@@ -30,7 +30,7 @@ RoadRunner includes [PSR-7](https://www.php-fig.org/psr/psr-7), [PSR-17](https:/
 - OTLP trace export over gRPC or HTTP.
 - Workflows engine via [Temporal](https://temporal.io)
 - [gRPC](grpc/grpc.md) server with reflection and a [protobuf registry](grpc/protoreg.md).
-- `HTTP(S)/2/3` and `fCGI` servers with automatic TLS management, 103 Early Hints, static files, headers, gzip, [Zstd](http/zstd.md), [rate limiting](http/rate-limiter.md), metrics, X-Sendfile, tracing, and proxy IP parsing.
+- `HTTP(S)/2/3` and `fCGI` servers with automatic TLS management, 103 Early Hints, static files, headers, gzip, [Zstd](http/zstd.md), [rate limiting](http/rate-limiter.md), [JWT authentication](http/jwt.md), metrics, X-Sendfile, tracing, and proxy IP parsing.
 - Embedded distribute lock plugin which manages access to shared resources.
 - Metrics server (you might easily expose your own).
 - WebSockets and Broadcast via [Centrifugo](https://centrifugal.dev) server.

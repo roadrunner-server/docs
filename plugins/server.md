@@ -89,6 +89,8 @@ server:
 
 `relay_socket` controls only the socket file. It does not select the [worker user](#worker-user) or `on_init.user`. Its permissions must allow the configured workers to connect. Omit this object when using the default `pipes` relay or TCP.
 
+To route PHP worker standard error output separately from internal server and pool logs, configure `logs.channels.worker`. See [Logger](../lab/logger.md).
+
 ### Server initialization
 
 The `on_init` section is used for application initialization or warming up before starting workers. It allows you to set

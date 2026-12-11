@@ -24,6 +24,7 @@ development process. Some of the most notable plugins include:
 - [**Jobs**](../queues/overview-queues.md): Background job processing and management.
 - [**NSQ**](../queues/nsq.md): Jobs driver with topics, channels, and broker discovery.
 - [**Rate limiter**](../http/rate-limiter.md): HTTP request limits by global, IP, or header key.
+- [**JWT**](../http/jwt.md): HTTP bearer-token verification with symmetric secrets, static keys, or JWKS.
 - [**Zstd**](../http/zstd.md): HTTP response compression with Zstandard.
 - [**HealthChecks**](../lab/health.md): Health monitoring and reporting for system components.
 - [**OpenTelemetry (OTEL)**](../lab/otel.md): Distributed tracing and observability with OpenTelemetry integration.

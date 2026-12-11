@@ -111,9 +111,24 @@ Zero or negative values for `priority`, `prefetch`, and `redial_timeout` use the
 - `multiple_ack`: ACK this and prior unacked deliveries on the same channel. Default: `false`.
 - `requeue_on_fail`: use RabbitMQ requeue on failure (Nack). Default: `false`.
 - `headers`: queue declaration arguments (for example, `x-queue-mode: lazy`).
+- `consumer_args`: optional `basic.consume` arguments (for example, `x-stream-offset: first` for RabbitMQ streams). Accepts a non-empty map with keys matching `^[a-zA-Z0-9._-]+$` and `string`, `integer`, or `boolean` values. RoadRunner normalizes integers outside the 32-bit range to 64-bit signed integers and preserves arguments across `Run`, `Resume`, and reconnects.
 - `declare`: declare and bind queue when `Run` or `Resume` starts consumption. Default: `true`.
 
 For both entities, an omitted `declare` has the same effect as `true`. Explicit `false` disables declaration. Pipeline creation does not declare or bind the queue.
+
+For example, configure `consumer_args` to consume from the start of a RabbitMQ stream:
+
+{% code title=".rr.yaml fragment" %}
+
+```yaml
+queue:
+  name: my-stream
+  declare: false
+  consumer_args:
+    x-stream-offset: first
+```
+
+{% endcode %}
 
 {% hint style="info" %}
 See also [AMQP model](https://www.rabbitmq.com/tutorials/amqp-concepts.html#amqp-model) documentation section.
@@ -277,7 +292,7 @@ jobs:
 
 ## Runtime Declaration
 
-Dynamic pipeline declaration over RPC remains a flat string map. It is separate from static YAML configuration. It does not use nested `config.exchange` or `config.queue` sections.
+Dynamic pipeline declaration over RPC remains a flat string map. It is separate from static YAML configuration. It does not use nested `config.exchange` or `config.queue` sections. `queue.consumer_args` is available only in static YAML configuration (`DriverFromConfig`) and is not supported in `jobs.Declare` RPC payloads.
 
 The `jobs.Declare` payload accepts these declaration controls as strings:
 

@@ -34,7 +34,7 @@ RoadRunner protobuf source, generated Go bindings, and Go plugin contracts now h
 
 ## Configuration
 
-You can change the RPC port from the default (`127.0.0.1:6001`) using the following configuration:
+You can change the RPC port from the default (`127.0.0.1:6001`) using the following configuration. `rpc.listen` accepts a single address string or a list of addresses:
 
 {% code title=".rr.yaml" %}
 
@@ -62,7 +62,7 @@ rpc:
 
 {% endcode %}
 
-Direct clients must use the same listener address. PHP workers can read it through the environment-based client shown below. Keep RPC permissions separate from sockets used by a web server.
+Direct clients must use one of the configured listener addresses. `rpc.listen` can combine TCP addresses and filesystem `unix://` addresses in a list, and `rpc.unix_socket` applies only to the filesystem `unix://` listeners. PHP workers can read the address through the environment-based client shown below. Keep RPC permissions separate from sockets used by a web server.
 
 ## Connecting to RoadRunner
 
@@ -106,8 +106,7 @@ $rpc = new Goridge\RPC\RPC(
 {% endcode %}
 
 {% hint style="warning" %}
-The `Environment::getRPCAddress()` method returns the RPC address from the `RR_RPC` environment variable and can be
-used only inside a PHP worker.
+The `Environment::getRPCAddress()` method returns the RPC address from the `RR_RPC` environment variable and can be used only inside a PHP worker. When `rpc.listen` configures a list of addresses, RoadRunner exports only the first address in `RR_RPC`.
 {% endhint %}
 
 ## Calling RPC Methods

@@ -457,7 +457,7 @@ For HTTP-based health checks (useful for load balancers and non-gRPC infrastruct
 version: "3"
 
 grpc:
-  # GRPC address to listen
+  # GRPC address to listen (single address string or list of addresses).
   #
   # This option is required
   listen: "tcp://127.0.0.1:9001"
@@ -599,7 +599,7 @@ grpc:
 
 {% endcode %}
 
-Configure clients to use the same Unix socket. These settings apply to the listener socket. They were added in [gRPC PR #154](https://github.com/roadrunner-server/grpc/pull/154).
+Configure clients to use one of the configured listener addresses. `grpc.listen` accepts a list mixing TCP and filesystem `unix://` addresses, and `grpc.unix_socket` applies only to the filesystem `unix://` listeners. These settings apply to the listener sockets. They were added in [gRPC PR #154](https://github.com/roadrunner-server/grpc/pull/154).
 
 ### Connection age grace
 

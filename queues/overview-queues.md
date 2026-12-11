@@ -897,6 +897,8 @@ A successful requeue increments `rr_jobs_jobs_requeue` without incrementing `rr_
 
 These metrics count attempts across all pipelines and pools. They are counters and reset when RoadRunner restarts. Use Prometheus `rate()` or `increase()` to measure activity over time.
 
+Individual queue drivers can also export driver-specific metrics (see [Kafka metrics](../lab/metrics.md#kafka-metrics)) and report active pipeline health through `/health` and `/ready` (see [HealthChecks](../lab/health.md)).
+
 ## RPC Interface
 
 PHP communicates with the Jobs plugin through Goridge RPC with [jobs/v1 Protobuf messages](https://github.com/roadrunner-server/api/blob/master/roadrunner/api/jobs/v1/jobs.proto). The statistics method is `jobs.Stat`.

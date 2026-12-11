@@ -1,6 +1,6 @@
 # Redis Jobs driver
 
-Use `driver: redis` to publish and consume jobs with Redis 8.0 or later. RoadRunner stores ready jobs in a [Redis Stream](https://redis.io/docs/latest/develop/data-types/streams/). Instances that use the same Redis database and queue name share the work.
+Use `driver: redis` to publish and consume jobs with Redis 6.2 or later, or Valkey 8 and 9. RoadRunner stores ready jobs in a [Redis Stream](https://redis.io/docs/latest/develop/data-types/streams/). Instances that use the same Redis database and queue name share the work.
 
 ## Configuration
 

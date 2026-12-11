@@ -21,8 +21,7 @@ status:
 
 {% endcode %}
 
-The above configuration sets the address to `127.0.0.1:2114`. This is the address that the plugin will listen to. You
-can change the address to any IP address and port number of your choice.
+The above configuration sets the address to `127.0.0.1:2114`. `status.address` accepts a single address string or a list of TCP or filesystem `unix://` addresses. You can change the address to any IP address and port number of your choice.
 
 To access the health check, use the following URL: `http://127.0.0.1:2114/health`. This URL will return the health status of all plugins that are enabled and support health probes. To specify a particular plugin, you need to use the `plugin` query parameter: `http://127.0.0.1:2114/health?plugin=http`. In that case, the health status of the `http` plugin will be returned.
 
@@ -30,7 +29,7 @@ To access the health check, use the following URL: `http://127.0.0.1:2114/health
 Repeat the `plugin` query parameter to check multiple plugins: `http://127.0.0.1:2114/health?plugin=http&plugin=grpc`. The endpoint skips names that do not support the check when at least one requested plugin matches.
 {% endhint %}
 
-The `/health` endpoint calls each selected plugin's health check. Worker-pool checks cover `http`, `grpc`, `jobs`, `centrifuge`, and `temporal`. A plugin reports `200` when at least one worker is active (`Ready` or `Working`). When no worker is active or a pool is uninitialized, the plugin reports `503`.
+The `/health` endpoint calls each selected plugin's health check. Worker-pool checks cover `http`, `grpc`, `jobs`, `centrifuge`, and `temporal`. A plugin reports `200` when at least one worker is active (`Ready` or `Working`). When no worker is active or a pool is uninitialized, the plugin reports `503`. For the `jobs` plugin, `/health` and `/ready` also query each active pipeline driver that implements optional health checks (such as Kafka with `consumer_options.max_poll_interval`) and return `unavailable_status_code` with joined driver errors if any driver fails or reports status `500` or higher.
 
 The status server returns `unavailable_status_code` (default `503`) when a checked plugin fails, returns nil status, is uninitialized, or reports status `500` or higher. When `?plugin=` matches no plugin that supports the check (for example an unknown plugin name), the endpoint returns `unavailable_status_code` (default `503`) with an empty JSON array `[]`. Each request writes response headers once. The JSON response lists the checked plugins and their reported status or errors:
 
@@ -140,7 +139,7 @@ This endpoint returns a JSON array of pipeline states:
 ]
 ```
 
-If the Jobs plugin is absent, `/jobs` returns `unavailable_status_code`. The handler passes the HTTP request context to `JobsState()` so the check can respond to request cancellation.
+If the Jobs plugin is absent, `/jobs` returns `unavailable_status_code`. The handler passes the HTTP request context to `JobsState()` so the check can respond to request cancellation. Each entry includes the driver's reported `ready` flag and `error_message` (for example, stalled Kafka consumer poll details).
 
 ## Use cases
 
