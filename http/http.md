@@ -207,7 +207,7 @@ http:
     # Default: 0 (no limit)
     max_queue_size: 0
 
-    # Timeout for worker allocation. Zero means 60s.
+    # Timeout for spawning a worker and for waiting for a free worker. Zero means 60s.
     #
     # Default: 60s
     allocate_timeout: 60s
@@ -762,6 +762,8 @@ The `sendfile` middleware uses a second span, `sendfile:post`, for work after th
 
 ## Request queues
 
-RR has an internal queue for requests. The `allocate_timeout` is used to assign a worker to a request.
-If your worker runs for 1 minute but `allocate_timeout` is 30 seconds, after this timeout RR will start rejecting the first request in the queue,
-then another 30 seconds for the second, and so on.
+When all HTTP workers are busy, incoming requests wait concurrently in the pool for a worker in the `Ready` state. Each waiting request starts its own `pool.allocate_timeout` timer as soon as it enters the pool. For example, if all workers stay busy for one minute and `allocate_timeout` is `30s`, each queued request times out `30s` after it arrived rather than waiting in sequence behind earlier timeouts.
+
+Without `dynamic_allocator`, a timed-out request returns `http.internal_error_code` (default `500`) with the `No-Workers: true` response header. With `dynamic_allocator`, reaching `allocate_timeout` triggers an attempt to scale up the pool, and the request waits again for up to `allocate_timeout`. Because the HTTP plugin passes a background context to the pool, client disconnects do not cancel a queued request's `allocate_timeout` wait.
+
+To reject excess traffic immediately instead of waiting for `allocate_timeout`, set `http.pool.max_queue_size`. See [Worker pool timeouts and admission](../php/pool.md#timeouts-and-admission) and [Tuning allocation timeout](../php/auto-scaling.md#tuning-allocation-timeout).

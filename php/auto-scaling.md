@@ -25,13 +25,26 @@ Only one allocation batch can run at a time. Concurrent triggers do not each sta
 
 After a batch adds workers, the request retries worker acquisition. A concurrent request that cannot start a batch because of the cooldown also retries. Each retry waits up to `allocate_timeout`, subject to the caller's context deadline. The total wait can include the initial timeout, worker startup, and the retry timeout.
 
-If a batch adds no workers because the pool is at its limit or worker startup fails, the request returns `NoFreeWorkers`. A batch that adds at least one worker still permits the retry, even if a later worker fails to start. Choose `allocate_timeout` to allow both worker startup and waiting for a free worker.
+If a batch adds no workers because the pool is at its limit or worker startup fails, the request returns `NoFreeWorkers`. A batch that adds at least one worker still permits the retry, even if a later worker fails to start.
 
 Idle checks start with the first automatic allocation attempt. After an `idle_timeout` interval without allocation triggers, the allocator removes up to `spawn_rate` extra workers per tick. Recent allocation triggers postpone removal, including triggers rejected by the cooldown. This is not a separate idle timer for each worker.
 
 A removal batch is limited to the number of workers that are free at the start of the check. Each removal attempt waits up to 500 ms for a free worker. If none becomes free, the allocator stops that batch. It does not interrupt a busy worker to scale down. Stopping a selected worker can take longer than the 500 ms wait.
 
 The allocator counts all workers above the base `num_workers` value. This includes workers added through [manual scaling](manual-scaling.md). Worker resets preserve the current pool size; extra workers remain subject to idle removal.
+
+### Tuning allocation timeout
+
+`pool.allocate_timeout` controls both worker startup (process creation and initial Goridge handshake) and the wait duration before a saturated pool adds workers. Automatic scaling uses this single timeout and does not have a separate scale-up threshold setting.
+
+Automatic scaling is reactive: RoadRunner adds workers only after a queued request waits for the full `allocate_timeout` duration without getting a free worker. If queued requests finish in less than `allocate_timeout`, the wait timer does not expire and RoadRunner adds no workers. For example, with `num_workers: 1` and `allocate_timeout: 1s`, short concurrent requests queue on the single worker and finish in milliseconds, which lowers throughput compared to a static pool without triggering scale-up. When requests do wait long enough to trigger scale-up, they pay both `allocate_timeout` and the new worker's startup time before execution starts.
+
+Follow these guidelines when configuring `allocate_timeout` with `dynamic_allocator`:
+
+- Measure your worst-case PHP worker startup and handshake time, and set `allocate_timeout` above that value with a safety margin. A smaller value causes initial startup, respawns, and dynamic scale-up batches to fail.
+- Lower `allocate_timeout` from the `60s` default to a value close to that safe startup margin (for example, `2s` to `5s` when workers start in under one second) so scale-up triggers sooner under sustained load.
+- Set `num_workers` high enough to handle normal concurrent traffic without waiting for `allocate_timeout`. Use `dynamic_allocator` to absorb sustained spikes above that baseline rather than starting from a single worker for latency-sensitive workloads.
+- If your PHP worker needs several seconds to initialize and your service requires low latency during sudden bursts, allocate a larger static `num_workers` pool instead of relying on `dynamic_allocator`.
 
 ### Usage
 
@@ -52,7 +65,7 @@ http:
   address: 127.0.0.1:10085
   pool:
     num_workers: 2
-    allocate_timeout: 60s
+    allocate_timeout: 5s
     destroy_timeout: 1s
     dynamic_allocator:
         max_workers: 25
