@@ -243,6 +243,7 @@ Here is the list of currently supported plugin
 | **JWT**       | HTTP JWT bearer-token authentication middleware.                                             |
 | **JOBS**      | JOBS plugin RPC layer.                                                                       |
 | **AMQP**      | AMQP driver.                                                                                 |
+| **AMQP 1.0**  | AMQP 1.0 driver.                                                                             |
 | **SQS**       | SQS driver.                                                                                  |
 | **Kafka**     | Kafka driver.                                                                                |
 | **NATS**      | NATS driver.                                                                                 |
