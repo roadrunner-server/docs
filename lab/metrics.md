@@ -209,6 +209,39 @@ temporal:
       prefix: "foobar"
 ```
 
+#### Temporal StatsD
+
+Set `temporal.metrics.driver` to `statsd` to send Temporal SDK metrics and the pool queue gauges to a StatsD server. Configure the StatsD options under `temporal.metrics.statsd`:
+
+- `host_port` - StatsD server address and UDP port. Default: `127.0.0.1:8125`.
+- `prefix` - Prefix prepended once as `<prefix>.` to every emitted metric name. Default: empty.
+- `flush_interval` - Maximum interval between buffered UDP packet flushes. Default: `300ms`.
+- `flush_bytes` - Maximum UDP packet size in bytes before flushing. Default: `1432`.
+- `tag_format` - Wire format for StatsD tags: `datadog` (`|#key:value`), `influxdb` (`,key=value`), or `graphite` (`;key=value`).
+- `tag_separator` - Legacy separator that appends tags as `<separator>key=value` to the metric name when `tag_format` is not set. Do not set `tag_format` and `tag_separator` together.
+- `tags` - Map of static key-value tags sent with every metric. Values support `${ENV_VAR}` environment variable expansion.
+
+When `tag_format` and `tag_separator` are both omitted, the plugin embeds sorted tags into the metric name separated by dots (`.key.value`).
+
+```yaml
+version: "3"
+
+temporal:
+  address: 127.0.0.1:7233
+  namespace: default
+
+  metrics:
+    driver: statsd
+    statsd:
+      host_port: "127.0.0.1:8125"
+      prefix: "samples"
+      flush_interval: 1s
+      flush_bytes: 1432
+      tag_format: "datadog"
+      tags:
+        env: "${ENVIRONMENT}"
+```
+
 ## Application Metrics
 
 The RoadRunner metrics plugin also allows you to publish application metrics to the server via RPC and collect them in
