@@ -4,7 +4,7 @@ The `jwt` middleware verifies JSON Web Tokens (JWT) on incoming HTTP requests be
 
 ## Availability
 
-The RoadRunner v3 bundle includes this middleware. See [jwt PR #1](https://github.com/roadrunner-server/jwt/pull/1) and [jwt v6.0.0](https://github.com/roadrunner-server/jwt/releases/tag/v6.0.0).
+The RoadRunner v3 bundle includes this middleware. See [jwt PR #1](https://github.com/roadrunner-server/jwt/pull/1) and [jwt v6.0.1](https://github.com/roadrunner-server/jwt/releases/tag/v6.0.1).
 
 ## Configuration
 
