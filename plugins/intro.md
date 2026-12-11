@@ -22,6 +22,7 @@ development process. Some of the most notable plugins include:
 - [**Metrics**](../lab/metrics.md): Application-level metrics and monitoring.
 - [**KV**](../kv/overview-kv.md): Key-value store interface for storage and retrieval of data.
 - [**Jobs**](../queues/overview-queues.md): Background job processing and management.
+- [**AMQP 1.0**](../queues/amqp1.md): OASIS AMQP 1.0 jobs driver for brokers such as ActiveMQ Artemis, RabbitMQ 4.x, and Azure Service Bus.
 - [**NSQ**](../queues/nsq.md): Jobs driver with topics, channels, and broker discovery.
 - [**Rate limiter**](../http/rate-limiter.md): HTTP request limits by global, IP, or header key.
 - [**JWT**](../http/jwt.md): HTTP bearer-token verification with symmetric secrets, static keys, or JWKS.
