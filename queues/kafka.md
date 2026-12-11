@@ -282,6 +282,12 @@ jobs:
             # Optional, default: 0.
             value: 1
 
+          # max_poll_interval bounds poll calls and enables optional consumer poll health checks on /health and /ready.
+          # Zero disables poll timeout monitoring. Negative values fail validation.
+          #
+          # Optional, default: 0s.
+          max_poll_interval: 0s
+
         # group_options sets the consumer group for the client to join and consume within.
         # This option is required if using any other group options.
         #
@@ -303,13 +309,37 @@ jobs:
           #
           # Optional, default: empty.
           instance_id: ""
+
+          # session_timeout sets how long the coordinator waits without heartbeats before removing a consumer.
+          # Values below 100ms fail validation.
+          #
+          # Optional, default: 45s.
+          session_timeout: 45s
+
+          # rebalance_timeout sets the maximum time allowed for a consumer group rebalance to complete.
+          # Values below 100ms fail validation.
+          #
+          # Optional, default: 60s.
+          rebalance_timeout: 60s
+
+          # heartbeat_interval sets how often the consumer sends heartbeats to the coordinator.
+          # Must not exceed session_timeout.
+          #
+          # Optional, default: 3s.
+          heartbeat_interval: 3s
+
+          # balancers lists partition assignment strategies in preference order.
+          # Allowed values: range, roundrobin, sticky, cooperative_sticky. Empty list [] fails validation.
+          #
+          # Optional, default: ["cooperative_sticky"].
+          balancers: [ "cooperative_sticky" ]
 ```
 
 {% endcode %}
 
 ## Acknowledgments
 
-Pipelines with `group_options.group_id` set mark acknowledged records for automatic offset commits. A commit advances the consumer group's position for a partition. RR does not wait for all earlier records in that partition to complete.
+Pipelines with `group_options.group_id` set mark acknowledged records for automatic offset commits and also flush marked offsets when partitions are revoked. A commit advances the consumer group's position for a partition. RR does not wait for all earlier records in that partition to complete.
 
 {% hint style="warning" %}
 Workers can complete jobs out of order. If offset `101` is acknowledged while offset `100` is unfinished in the same partition, a commit can advance the group to `102`. After a crash, the group then skips offset `100`, although that job was not acknowledged. Do not assume that every unacknowledged job will be delivered again. Set `consumer_options.pipelining_strategy: Serial` to keep one record per partition in the jobs pipeline and avoid out-of-order commits.
@@ -331,7 +361,7 @@ The driver polls the next batch after the workers reply to every record of the c
 
 With a consumer group, set `group_options.block_rebalance_on_poll: true` for a `Serial` pipeline. This setting stops a rebalance from moving a partition while one of its records is in the pipeline.
 
-With `block_rebalance_on_poll: true`, the driver blocks a group rebalance until workers finish the current batch, including any requeue delay. The 60-second rebalance timeout starts only when a rebalance begins, not per job or per batch in a stable group. The group coordinator does not remove a healthy consumer in a stable group when a batch or delayed retry takes more than 60 seconds. During a rebalance, the group coordinator removes the member if the current batch does not finish within 60 seconds. Keep batch processing time and requeue delays below 60 seconds.
+With `block_rebalance_on_poll: true`, the driver blocks a group rebalance until workers finish the current batch, including any requeue delay. The `group_options.rebalance_timeout` timer (`60s` by default) starts only when a rebalance begins, not per job or per batch in a stable group. The group coordinator does not remove a healthy consumer in a stable group when a batch or delayed retry takes longer than `rebalance_timeout`. During a rebalance, the group coordinator removes the member if the current batch does not finish within `rebalance_timeout`. Keep batch processing time and requeue delays below `group_options.rebalance_timeout`.
 
 Use this `jobs` section with `version: "3"`, a PHP worker command in `server.command`, and [Kafka broker addresses](#configuration) in `kafka.brokers`.
 
@@ -412,3 +442,18 @@ Each topic maps partition numbers to offsets. The offset `type` is required: `At
 ## Consumer Recovery
 
 When a Kafka client closes unexpectedly or reports a non-retriable broker error, the driver asks the Jobs plugin to recreate the pipeline. The driver releases blocked group rebalances when its listener exits. Check the logs if pipeline recreation fails. A broker error that remains, such as denied topic access, still requires operator action.
+
+## Health Check
+
+Set `consumer_options.max_poll_interval` to a positive duration to enable consumer poll health monitoring for `/health`, `/ready`, and `/jobs` pipeline state (`ready: false` when unhealthy). If the consumer has no running listener or has not completed a poll within `max_poll_interval` while active, `/health` and `/ready` return HTTP `503`. Stopped, paused, and unstarted pipelines return healthy, and consumer-group pipelines with zero assigned partitions are treated as healthy while waiting for partition assignment.
+
+## Metrics
+
+When the [Metrics plugin](../lab/metrics.md#kafka-metrics) is enabled, Kafka consumer pipelines export these Prometheus metrics under `metrics.address` (producer-only pipelines emit no consumer metrics):
+
+- `rr_kafka_consumer_last_poll_timestamp_seconds` (`pipeline`): Gauge with the Unix timestamp in seconds of the last completed consumer poll.
+- `rr_kafka_consumer_polls_total` (`pipeline`): Counter of completed consumer polls.
+- `rr_kafka_consumer_assigned_partitions` (`pipeline`): Gauge with the number of partitions currently assigned to the consumer.
+- `rr_kafka_consumer_partition_offset` (`pipeline`, `topic`, `partition`): Gauge with the last fetched record offset.
+- `rr_kafka_consumer_partition_committed_offset` (`pipeline`, `topic`, `partition`): Gauge with the latest committed offset (emitted only when `group_options` is set).
+- `rr_kafka_consumer_partition_high_watermark` (`pipeline`, `topic`, `partition`): Gauge with the latest observed high watermark offset.

@@ -12,6 +12,7 @@ as <https://onlineyamltools.com/convert-yaml-to-json>.
 
 Use the configuration reference for the RoadRunner revision you build:
 
+- [**.rr.yaml for v3.4.0**](https://github.com/roadrunner-server/roadrunner/blob/v3.4.0/.rr.yaml)
 - [**.rr.yaml for v3.3.0**](https://github.com/roadrunner-server/roadrunner/blob/v3.3.0/.rr.yaml)
 - [**.rr.yaml for v3.2.0**](https://github.com/roadrunner-server/roadrunner/blob/v3.2.0/.rr.yaml)
 - [**.rr.yaml for v3.0.0**](https://github.com/roadrunner-server/roadrunner/blob/v3.0.0/.rr.yaml)
@@ -52,7 +53,7 @@ Use numeric UID and GID values from `0` through `4294967294` that fit the platfo
 
 The configuration provider converts values before socket validation. Viper can convert booleans and fractional numbers to integer IDs. An unset or empty environment variable can become ID `0`, rather than cause an error. Set ID variables explicitly, or omit the fields to keep ownership unchanged.
 
-These options require a filesystem `unix://` address on Linux, macOS, or FreeBSD. They do not apply to TCP addresses such as `0.0.0.0:8000`, the `pipes` worker relay, Windows, or Linux abstract sockets. They do not change RoadRunner or PHP worker credentials, the process umask, or application file permissions.
+These options require a filesystem `unix://` address on Linux, macOS, or FreeBSD. When a plugin accepts a list of addresses, you can combine TCP addresses and filesystem `unix://` addresses as long as at least one filesystem `unix://` address is present. RoadRunner applies these attributes only to the filesystem `unix://` listeners. They do not apply to TCP addresses such as `0.0.0.0:8000`, the `pipes` worker relay, Windows, or Linux abstract sockets. They do not change RoadRunner or PHP worker credentials, the process umask, or application file permissions.
 
 The plugin validates the decoded socket options during initialization, before it opens that listener. Invalid modes, out-of-range IDs, and incompatible listener addresses fail initialization. This validation does not check filesystem permissions.
 

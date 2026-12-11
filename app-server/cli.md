@@ -414,4 +414,6 @@ rpc:
 
 {% endcode %}
 
+When `rpc.listen` configures a list of addresses, `reset`, `workers`, and `jobs` dial each address in order until a connection succeeds.
+
 If the RPC address uses values from a dotenv file, pass `--dotenv` to the client command. These commands do not load the root `envfile` setting. See [environment files](../php/environment.md#dotenv).

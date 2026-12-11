@@ -54,6 +54,10 @@ So every driver should implement the `Constructor` interface to be found by the 
 2. `DriverFromConfig(ctx context.Context, configKey string, queue Queue, pipeline Pipeline) (Driver, error)`: Creates a driver from configuration. RoadRunner supplies the context, configuration key, queue, and pipeline.
 3. `DriverFromPipeline(ctx context.Context, pipe Pipeline, queue Queue) (Driver, error)`: Creates a driver for an RPC `jobs.Declare` call. The pipeline contains its configuration. Pass the context to backend connection and setup operations.
 
+### Optional health checks
+
+A jobs driver can also implement `Status() (*status.Status, error)` from the `status` plugin API. During `/health` and `/ready` checks, the Jobs plugin queries every active driver that implements this method and returns `503` with joined errors if a driver fails, returns `nil`, or reports status `500` or higher. See [HealthChecks](../lab/health.md).
+
 ### Initialization
 
 During initialization, the JOBS plugin searches for the JOBS drivers and saves them into a hashmap by the name provided by the `Name() string` method.

@@ -13,7 +13,7 @@ version: "3"
 
 # HTTP plugin settings.
 http:
-  # Host and port to listen on (e.g.: `127.0.0.1:8080`).
+  # Host and port to listen on (single address string or list of addresses, e.g.: `127.0.0.1:8080`).
   #
   # Required for plain HTTP. Omit to use only HTTPS or FastCGI.
   address: 127.0.0.1:8080
@@ -258,7 +258,7 @@ http:
 
   # SSL/TLS settings.
   ssl:
-    # Host and port to listen on (e.g.: `127.0.0.1:443`).
+    # Host and port to listen on (single address string or list of TCP addresses, e.g.: `127.0.0.1:443`).
     #
     # Default: "127.0.0.1:443"
     address: "127.0.0.1:443"
@@ -331,7 +331,7 @@ http:
 
   # FastCGI frontend support.
   fcgi:
-    # FastCGI connection DSN. Supported TCP and Unix sockets. An empty value disables this.
+    # FastCGI connection DSN (single address string or list of TCP/Unix addresses). An empty value disables this.
     #
     # Default: ""
     address: tcp://0.0.0.0:7921
@@ -350,7 +350,7 @@ http:
 
   # HTTP/3 settings. Enable QUIC + HTTP/3 on a separate address.
   http3:
-    # Host and port to listen on for HTTP/3.
+    # Host and port to listen on for HTTP/3 (single address string or list of UDP addresses).
     #
     # Default: disabled (section absent)
     address: 127.0.0.1:8443
@@ -366,7 +366,7 @@ http:
 
 You can enable HTTPS support by adding the `ssl` section to the `http` config.
 
-Use brackets around IPv6 addresses, such as `"[::1]:8443"`. The port must be an unsigned integer from 0 through 65535. HTTP-to-HTTPS redirects preserve IPv6 brackets.
+Use brackets around IPv6 addresses, such as `"[::1]:8443"`. The port must be an unsigned integer from 0 through 65535. `http.ssl.address` accepts a single address or a list of TCP addresses. When `http.ssl.redirect` is `true`, every address in `http.ssl.address` must use the same port. HTTP-to-HTTPS redirects preserve IPv6 brackets.
 
 {% code title=".rr.yaml" %}
 
@@ -601,7 +601,7 @@ http:
 
 {% endcode %}
 
-`http.unix_socket` also applies when H2C uses the plain HTTP listener. It does not configure FastCGI, HTTPS, HTTP/3, or ACME challenge listeners. Keep `http.fcgi.unix_socket` separate. PROXY protocol still requires TCP and cannot be used on these Unix listeners.
+`http.unix_socket` also applies when H2C uses the plain HTTP listener. Both `http.address` and `http.fcgi.address` accept mixed lists of TCP and filesystem `unix://` addresses; RoadRunner applies socket attributes only to the filesystem `unix://` listeners. It does not configure FastCGI, HTTPS, HTTP/3, or ACME challenge listeners. Keep `http.fcgi.unix_socket` separate. PROXY protocol requires TCP listeners and rejects `unix://` or mixed TCP and Unix socket lists.
 
 A socket options object does not enable a listener. Set its `address` to a filesystem Unix socket. Omit its socket options when the listener is disabled.
 
@@ -638,7 +638,7 @@ http:
 - RR rejects peers outside this list. Trusted peers must send a valid PROXY header. Direct HTTP requests without that header are rejected.
 - `read_header_timeout` limits the time to read the PROXY header. The default is `5s`. Zero selects the default; negative values are invalid. This setting does not control HTTP or TLS timeouts.
 - For HTTPS, the proxy must send the PROXY header before the TLS handshake. The HTTPS listener still requires certificates or ACME configuration. Temporary ACME challenge listeners are not wrapped.
-- Only TCP application listeners support this setting. It does not apply to HTTP/3 or FastCGI. Headers with TCP4 or TCP6 addresses replace the connection addresses; v1 `UNKNOWN` and v2 `LOCAL` retain the socket addresses.
+- Only TCP application listeners support this setting. You can configure multiple TCP addresses in `http.address` or `http.ssl.address`, and `http.proxy_protocol` rejects `unix://` or mixed TCP and Unix socket lists. It does not apply to HTTP/3 or FastCGI. Headers with TCP4 or TCP6 addresses replace the connection addresses; v1 `UNKNOWN` and v2 `LOCAL` retain the socket addresses.
 
 The supplied client address applies to the whole connection, including all HTTP/2 streams. The proxy must use separate backend connections for different client identities. PROXY metadata does not change the TLS state or URL scheme.
 

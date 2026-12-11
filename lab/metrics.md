@@ -22,9 +22,7 @@ metrics:
 
 {% endcode %}
 
-After enabling the metrics plugin, you can access the Prometheus metrics by visiting the http://127.0.0.1:2112/metrics
-URL. The metrics plugin provides several general metrics that apply to all plugins and specific metrics for each
-supported plugin.
+After enabling the metrics plugin, you can access the Prometheus metrics by visiting the `http://127.0.0.1:2112/metrics` URL. `metrics.address` accepts a single address string or a list of addresses. The metrics plugin provides several general metrics that apply to all plugins and specific metrics for each supported plugin.
 
 ### General Metrics
 
@@ -162,6 +160,21 @@ rate(rr_jobs_jobs_ok[5m])
 rate(rr_jobs_jobs_err[5m])
 rate(rr_jobs_jobs_requeue[5m])
 ```
+
+### Kafka Metrics
+
+Kafka consumer pipelines export Prometheus consumer poll and partition metrics on `metrics.address`. Producer-only pipelines do not emit consumer metrics.
+
+| Metric | Type | Labels | Description |
+| --- | --- | --- | --- |
+| `rr_kafka_consumer_last_poll_timestamp_seconds` | Gauge | `pipeline` | Unix timestamp in seconds of the last completed Kafka consumer poll. |
+| `rr_kafka_consumer_polls_total` | Counter | `pipeline` | Total number of completed Kafka consumer polls. |
+| `rr_kafka_consumer_assigned_partitions` | Gauge | `pipeline` | Number of Kafka partitions currently assigned to the consumer. |
+| `rr_kafka_consumer_partition_offset` | Gauge | `pipeline`, `topic`, `partition` | Last fetched record offset for a Kafka partition. |
+| `rr_kafka_consumer_partition_committed_offset` | Gauge | `pipeline`, `topic`, `partition` | Latest committed offset for a Kafka partition (emitted only when `group_options` is set). |
+| `rr_kafka_consumer_partition_high_watermark` | Gauge | `pipeline`, `topic`, `partition` | Latest observed high watermark offset for a Kafka partition. |
+
+See [Kafka](../queues/kafka.md#metrics) for consumer configuration details.
 
 ### Temporal Metrics
 

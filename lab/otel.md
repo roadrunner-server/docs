@@ -76,7 +76,7 @@ http:
 
 Requests pass through the middleware list from left to right. Put `otel` before the middleware you want to trace. In this example, the HTTP server span starts before `gzip` runs.
 
-The `headers`, `gzip`, `zstd`, `proxy_ip_parser`, `rate_limiter`, and `http_metrics` spans end before the next handler starts. They measure work before that call. Compression spans do not measure the full response compression time.
+The `headers`, `gzip`, `zstd`, `proxy_ip_parser`, `rate_limiter`, `jwt`, and `http_metrics` spans end before the next handler starts. They measure work before that call. Compression spans do not measure the full response compression time.
 
 The `static` span includes file serving when it handles the request. When it forwards the request, its span ends before the next handler starts. The HTTP plugin's `http` span has kind `Internal` and includes worker and response processing. The outer HTTP `Server` span covers the handlers that follow `otel`.
 
@@ -240,6 +240,7 @@ Here is the list of currently supported plugin
 | **BoltDB**    | Jobs and KV drivers.                                                                         |
 | **KV**        | KV PRC layer.                                                                                |
 | **HTTP**      | HTTP plugin with all HTTP middleware (gzip, http_tracing, headers, etc).                     |
+| **JWT**       | HTTP JWT bearer-token authentication middleware.                                             |
 | **JOBS**      | JOBS plugin RPC layer.                                                                       |
 | **AMQP**      | AMQP driver.                                                                                 |
 | **SQS**       | SQS driver.                                                                                  |

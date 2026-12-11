@@ -44,7 +44,7 @@ composer require roadrunner-php/centrifugo
 
 ### Configuration
 
-Add a `centrifuge` section to your RoadRunner configuration. The plugin starts an incoming proxy listener and a PHP worker pool. If `proxy_address` is omitted or empty, it uses `tcp://127.0.0.1:30000`. These components also start when the application only sends outgoing API calls.
+Add a `centrifuge` section to your RoadRunner configuration. The plugin starts an incoming proxy listener and a PHP worker pool. `proxy_address` accepts a single address string or a list of addresses; if omitted or empty, it uses `tcp://127.0.0.1:30000`. `grpc_api_address` accepts a single address string only. These components also start when the application only sends outgoing API calls.
 
 {% code title=".rr.yaml" %}
 
@@ -146,7 +146,7 @@ centrifuge:
 
 {% endcode %}
 
-Configure Centrifugo to connect to the same Unix socket. `proxy_socket` does not configure `grpc_api_address` or the TLS client used for outgoing API calls.
+Configure Centrifugo to connect to one of the configured proxy addresses. `centrifuge.proxy_address` accepts mixed TCP and filesystem `unix://` address lists, and `proxy_socket` applies only to the filesystem `unix://` listeners. `proxy_socket` does not configure `grpc_api_address` or the TLS client used for outgoing API calls.
 
 ### PHP worker example
 

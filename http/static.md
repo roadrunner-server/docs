@@ -127,7 +127,7 @@ The `static` middleware runs on the main HTTP endpoint. The Fileserver plugin us
 
 ## File server configuration
 
-Startup fails if `address` is empty or `serve` has no entries. Each `prefix` must be nonempty and start with `/`.
+`fileserver.address` accepts a single address string or a list of addresses. Startup fails if `address` is empty or `serve` has no entries. Each `prefix` must be nonempty and start with `/`.
 
 {% code title=".rr.yaml" %}
 
@@ -212,4 +212,4 @@ fileserver:
 
 {% endcode %}
 
-These settings apply to the Fileserver listener. See [Fileserver PR #95](https://github.com/roadrunner-server/fileserver/pull/95).
+These settings apply to the Fileserver `unix://` listeners, including when `fileserver.address` mixes TCP and `unix://` addresses in a list. See [Fileserver PR #95](https://github.com/roadrunner-server/fileserver/pull/95).
