@@ -69,14 +69,14 @@ The `grpc` and `jobs` plugins use the configured trace provider. Temporal collec
 ```yaml .rr.yaml
 http:
   address: 127.0.0.1:15389
-  middleware: [ otel, gzip ]
+  middleware: [ otel, compression ]
 ```
 
 {% endcode %}
 
-Requests pass through the middleware list from left to right. Put `otel` before the middleware you want to trace. In this example, the HTTP server span starts before `gzip` runs.
+Requests pass through the middleware list from left to right. Put `otel` before the middleware you want to trace. In this example, the HTTP server span starts before [compression](../http/compression.md) runs.
 
-The `headers`, `gzip`, `zstd`, `proxy_ip_parser`, `rate_limiter`, `jwt`, and `http_metrics` spans end before the next handler starts. They measure work before that call. Compression spans do not measure the full response compression time.
+The `headers`, `compression`, `proxy_ip_parser`, `rate_limiter`, `jwt`, and `http_metrics` spans end before the next handler starts. The `compression` span excludes the time to compress the response body.
 
 The `static` span includes file serving when it handles the request. When it forwards the request, its span ends before the next handler starts. The HTTP plugin's `http` span has kind `Internal` and includes worker and response processing. The outer HTTP `Server` span covers the handlers that follow `otel`.
 
@@ -239,7 +239,7 @@ Here is the list of currently supported plugin
 | **In-Memory** | In-Memory KV/Jobs driver.                                                                    |
 | **BoltDB**    | Jobs and KV drivers.                                                                         |
 | **KV**        | KV PRC layer.                                                                                |
-| **HTTP**      | HTTP plugin with all HTTP middleware (gzip, http_tracing, headers, etc).                     |
+| **HTTP**      | HTTP plugin and middleware, including `compression` and `headers`.                           |
 | **JWT**       | HTTP JWT bearer-token authentication middleware.                                             |
 | **JOBS**      | JOBS plugin RPC layer.                                                                       |
 | **AMQP**      | AMQP driver.                                                                                 |

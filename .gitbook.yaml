@@ -3,3 +3,7 @@ root: ./
 structure:
   readme: README.md
   summary: SUMMARY.md
+
+redirects:
+  http/gzip: http/compression.md
+  http/zstd: http/compression.md
