@@ -42,7 +42,7 @@ Where:
 5. `weak`: use file size and modification time for a weak ETag (`W/`). With `weak: false`, RR calculates a strong CRC32C ETag from the file contents. This setting requires `calculate_etag: true`.
 6. `request/response`: custom headers for the static files.
 
-Put `static` after `gzip` and `headers` so they also apply to static responses. See [middleware order](./http.md#middleware-order) when migrating a v5 configuration.
+Put `static` after [compression](compression.md) and `headers` so they also apply to static responses. See [middleware order](./http.md#middleware-order) when migrating a v5 configuration.
 
 {% code title=".rr.yaml" %}
 
@@ -52,7 +52,7 @@ version: "3"
 http:
   # Host and port separated by a colon.
   address: 127.0.0.1:44933
-  middleware: [ "gzip", "headers", "static" ]
+  middleware: [ "compression", "headers", "static" ]
   # Settings for "headers" middleware.
   headers:
     cors:
@@ -116,7 +116,7 @@ These options were added in [static PR #147](https://github.com/roadrunner-serve
 
 ## ETags
 
-Set `calculate_etag: true` to add ETags. Strong ETags use CRC32C of the file contents. RR does not generate a strong ETag for an empty file or a file larger than 32 MiB. Set `weak: true` to use file size and modification time for a weak ETag.
+Set `calculate_etag: true` to add ETags. Strong ETags use CRC32C of the file contents. RR does not generate a strong ETag for an empty file or a file larger than 32 MiB. Set `weak: true` to use file size and modification time for a weak ETag. The `compression` middleware removes the file ETag when it compresses the response.
 
 Clients can send `If-None-Match` with a stored ETag. An unchanged file can return `304 Not Modified` without its body. Store and send ETags as opaque values. Do not calculate them in the client.
 

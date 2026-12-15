@@ -38,4 +38,4 @@ A response with `X-Sendfile` uses `Content-Type: application/octet-stream`. This
 
 An empty file returns `200 OK` with no body. Paths are normalized before file access. Use paths controlled by the application: this middleware does not restrict access to a configured root directory.
 
-To apply gzip to file responses, put `gzip` before `sendfile` in the v6 middleware list. See [middleware order](./http.md#middleware-order).
+To [compress file responses](compression.md), put `compression` before `sendfile` in `http.middleware`. See [middleware order](./http.md#middleware-order).

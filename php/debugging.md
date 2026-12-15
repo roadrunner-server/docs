@@ -97,7 +97,6 @@ rpc:
 http:
     address: '0.0.0.0:8080'
     middleware:
-        - gzip
         - static
     static:
         dir: public

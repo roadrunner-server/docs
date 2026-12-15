@@ -2,7 +2,7 @@
 
 HTTP plugin is used to pass `HTTP`/`HTTPS`/`fCGI`/`HTTP2(h2c)`/`HTTP3` requests to the PHP worker.
 
-The RoadRunner v3 bundle includes [HTTP JWT authentication](jwt.md), [HTTP rate limiting](rate-limiter.md) with global, IP, or header keys, and [Zstd response compression](zstd.md).
+The RoadRunner v3 bundle includes [HTTP JWT authentication](jwt.md) and [HTTP rate limiting](rate-limiter.md) with global, IP, or header keys. RoadRunner v3.5.0 and later includes [response compression](compression.md) with Zstandard, Brotli and gzip.
 
 ## Configuration reference
 
@@ -39,12 +39,17 @@ http:
   raw_body: false
 
   # Middleware names depend on the plugins in the build. Requests run left to right in v6.
-  # The "zstd" middleware compresses responses for clients that accept Zstd.
+  # The "compression" middleware selects one encoding from Accept-Encoding.
   # The "rate_limiter" middleware uses http.rate_limiter settings.
   # The "jwt" middleware uses http.jwt settings.
   #
   # Default value: []
-  middleware: [ "headers", "gzip" ]
+  middleware: [ "headers", "compression" ]
+
+  # Optional. List the enabled encodings in order of preference for equal client quality values.
+  compression:
+    # Default: [ "zstd", "br", "gzip" ]
+    encodings: [ "zstd", "br", "gzip" ]
 
   # Trust HTTP forwarding headers from these proxy addresses.
   # Requires "proxy_ip_parser" in middleware. This is not a network access filter.
@@ -721,7 +726,7 @@ With `http.pool.debug: true`, internal error responses can contain HTML-escaped 
 
 Requests enter middleware from left to right in the configuration list. Responses return through the same middleware in reverse order. A middleware can return a response without calling the remaining handlers.
 
-The order was reversed in v5. Reverse an existing list to preserve its v5 behavior.
+The v5 HTTP plugin ran middleware in reverse order. When you migrate to v6, reverse the list. In RoadRunner v3.5.0 and later, [replace the standalone gzip and zstd middleware](compression.md#migration-from-gzip-and-zstd) with `compression`.
 
 {% code title="v5 configuration" %}
 
@@ -732,16 +737,18 @@ http:
 
 {% endcode %}
 
-{% code title="Equivalent v6 configuration" %}
+{% code title="v6 configuration with gzip only" %}
 
 ```yaml
 http:
-  middleware: [ "gzip", "headers", "static" ]
+  middleware: [ "compression", "headers", "static" ]
+  compression:
+    encodings: [ "gzip" ]
 ```
 
 {% endcode %}
 
-In the v6 example, requests enter `gzip`, then `headers`, then `static`. Put `headers` and `gzip` before `static` to apply them to static responses. Middleware can replace headers set by an earlier handler.
+In the v6 example, requests enter `compression`, then `headers`, then `static`. This order lets `headers` and `compression` process static responses. Middleware can replace headers set by an earlier handler.
 
 ## Tracing
 
@@ -751,12 +758,12 @@ Configure [OpenTelemetry](../lab/otel.md) and put `otel` before the middleware t
 
 ```yaml
 http:
-  middleware: [ "otel", "headers", "gzip" ]
+  middleware: [ "otel", "headers", "compression" ]
 ```
 
 {% endcode %}
 
-The `headers`, `gzip`, `zstd`, `proxy_ip_parser`, `rate_limiter`, and `jwt` spans end before the next handler starts. They cover work before that call. Compression spans do not measure the full response compression time. The `static` span includes file serving when it handles the request. When it forwards the request, its span ends before the next handler starts.
+The `headers`, `compression`, `proxy_ip_parser`, `rate_limiter`, and `jwt` spans end before the next handler starts. The `compression` span excludes the time to compress the response body. The `static` span includes file serving when it handles the request. When it forwards the request, its span ends before the next handler starts.
 
 The `sendfile` middleware uses a second span, `sendfile:post`, for work after the PHP response. The HTTP plugin's internal `http` span includes worker and response processing. The outer HTTP server span measures the request through the handlers that follow `otel`.
 
