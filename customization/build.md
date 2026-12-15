@@ -49,7 +49,7 @@ Velox includes `informer` and `resetter` automatically from the downloaded RR `g
 
 List each plugin module once. Custom plugins must export a `Plugin` type from the module root.
 
-### Plugins in v3.5.0
+### Compression and AMQP plugins
 
 The full Velox v3.5.0 sample includes [HTTP compression](../http/compression.md) and [AMQP 1.0](../queues/amqp1.md). To add both to the minimal HTTP build above, append these sections to `velox.toml`.
 
