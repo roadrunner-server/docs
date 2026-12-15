@@ -53,7 +53,9 @@ composer require 'spiral/roadrunner-http:^4.1' nyholm/psr7
 
 ### Application
 
-The application uses v6 plugins, `pool/v2`, `goridge/v4`, and the HTTP protobuf messages from `api-go/v6`. Its RoadRunner module versions match the [RoadRunner source build](../intro/install.md#build-from-source). The adapter follows the protobuf request and response structure in the [AWS Lambda example](https://github.com/roadrunner-server/aws-lambda).
+The application below uses v6 plugins, `pool/v2`, `goridge/v4`, and the HTTP protobuf messages from `api-go/v6`. It passes the raw request body to PHP.
+
+For form fields and uploads, use the [standalone AWS Lambda example](https://github.com/roadrunner-server/aws-lambda#forms-and-file-uploads). It parses URL-encoded and multipart forms for `POST`, `PUT` and `PATCH` requests. Read the fields with `getParsedBody()` and the files with `getUploadedFiles()`. Move or copy any files you need before the worker responds. The adapter removes temporary files after the invocation.
 
 We can create a simple application to demonstrate how it works:
 
@@ -137,7 +139,7 @@ func main() {
 
 2. `plugin.go` with the plugin implementation:
 
-The adapter uses API Gateway HTTP API payload format `2.0` and the HTTP protobuf protocol. It encodes `http/v1.Request` in `Payload.Context` and sends raw body bytes in `Payload.Body`. It decodes response metadata as `http/v1.Response`. The adapter returns base64 response bodies so API Gateway can restore text and binary data. Form bodies remain raw; the PHP application must parse them if needed.
+This adapter uses API Gateway HTTP API payload format `2.0` and the HTTP protobuf protocol. It encodes `http/v1.Request` in `Payload.Context` and sends raw body bytes in `Payload.Body`. It decodes response metadata as `http/v1.Response`. The adapter returns base64 response bodies so API Gateway can restore text and binary data.
 
 The execution context sets a 10-second budget for worker acquisition and the initial response. A nonzero `Supervisor.ExecTTL` gives each stream read a separate 10-second timeout. Cleanup cancels the execution context and drains the result channel. A stream read already in progress can continue until its timeout expires. The pool then kills the worker, reaps the process, and starts a replacement. The handler reserves 10 seconds for cleanup plus a 1-second margin before the Lambda deadline. If too little time remains, the handler returns an error without executing PHP. To allow the full execution budget, set the Lambda timeout above 21 seconds, for example 30 seconds, with additional time for initialization and response delivery.
 
@@ -441,14 +443,14 @@ endure:
 
 Here you can take full advantage of RoadRunner: you can include any plugin here and configure it with the embedded config (within reasonable limits).
 
-Use Go `1.27.1`. If your project has no `go.mod`, run `go mod init example.com/lambda` from the project root. Select the dependencies before building:
+Use Go `1.27.5` or later. If your project has no `go.mod`, run `go mod init example.com/lambda` from the project root. Select the dependencies before you build the adapter.
 
 ```bash
-go get github.com/aws/aws-lambda-go@v1.55.0 \
+go get github.com/aws/aws-lambda-go@v1.55.1 \
   github.com/roadrunner-server/api-go/v6@latest \
   github.com/roadrunner-server/config/v6@latest \
-  github.com/roadrunner-server/endure/v2@v2.6.2 \
-  github.com/roadrunner-server/errors@v1.5.0 \
+  github.com/roadrunner-server/endure/v2@v2.7.2 \
+  github.com/roadrunner-server/errors@v1.6.0 \
   github.com/roadrunner-server/goridge/v4@latest \
   github.com/roadrunner-server/logger/v6@latest \
   github.com/roadrunner-server/pool/v2@latest \
