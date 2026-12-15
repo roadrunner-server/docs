@@ -13,6 +13,8 @@ implementations is not guaranteed.
 To install and configure the RabbitMQ, use the
 corresponding [documentation page](https://www.rabbitmq.com/download.html).
 
+For OASIS AMQP 1.0 brokers such as Apache ActiveMQ Artemis, RabbitMQ 4.x native AMQP 1.0, or Azure Service Bus, use the [AMQP 1.0 driver](amqp1.md).
+
 {% hint style="info" %}
 Immediate publishes wait for a publisher confirm from RabbitMQ. Delayed publishes do not wait for that confirmation before returning. A publisher confirm does not prove that a message reached a queue.
 {% endhint %}

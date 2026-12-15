@@ -75,6 +75,7 @@
 - [Beanstalk](queues/beanstalk.md)
 - [In-Memory](queues/memory.md)
 - [RabbitMQ](queues/amqp.md)
+- [AMQP 1.0](queues/amqp1.md)
 - [Redis](queues/redis.md)
 - [BoltDB](queues/boltdb.md)
 - [Kafka](queues/kafka.md)
