@@ -7,6 +7,7 @@
 - [Quick Start](intro/quick-start.md)
 - [Installation](intro/install.md)
 - [Configuration](intro/config.md)
+- [Privacy Statement](intro/privacy.md)
 - [Contributing](intro/contributing.md)
 - [Upgrade and Compatibility](intro/compatibility.md)
 - [Upgrade from v2025 to v3](intro/v3-migration.md)
