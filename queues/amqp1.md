@@ -4,14 +4,14 @@ Use `driver: amqp1` to publish and consume background jobs with brokers that imp
 
 ## Named Connections
 
-Define each named broker connection under the top-level `amqp1` section and select it from a pipeline with `config.connection`. RoadRunner rejects pipeline creation if `config.connection` is empty, references an unknown connection, or uses a connection without `addr`. There is no implicit default connection or localhost fallback, and each pipeline opens its own broker connection, session, and links. Connection names are separate from [named worker pools](overview-queues.md#named-worker-pools).
+Define each named broker connection under the top-level `amqp1` section and select it from a pipeline with `config.connection`. RoadRunner rejects pipeline creation if `config.connection` is empty, references an unknown connection, or uses a connection without `addr`. RoadRunner has no default connection or localhost fallback. Each pipeline opens its own broker connection. Sender and receiver links use separate sessions. Connection names are separate from [named worker pools](overview-queues.md#named-worker-pools).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `addr` | Required | Broker URI (`amqp://`, `amqps://`, or `amqp+ssl://`) with a non-empty host. Do not mix URI userinfo with a `sasl` block. |
-| `hostname` | Empty | Hostname sent in the AMQP `Open` frame (for example `vhost:/` for RabbitMQ 4.x virtual hosts). |
-| `container_id` | Empty | Container identifier sent in the AMQP `Open` frame. |
-| `idle_timeout` | `1m` | AMQP connection idle timeout duration (`>= 0`). |
+| `hostname` | Host from `addr` | Hostname sent in the AMQP `Open` frame (for example `vhost:/` for RabbitMQ 4.x virtual hosts). |
+| `container_id` | Generated ID | Container identifier sent in the AMQP `Open` frame. |
+| `idle_timeout` | `1m` | AMQP connection idle timeout duration (`0` uses `1m`). |
 | `max_frame_size` | `65536` | Maximum AMQP frame size in bytes (minimum `512` when set). |
 | `sasl` | None | Explicit SASL authentication options (`mechanism` and credentials). |
 | `tls` | None | Client TLS options. Valid only with `amqps://` or `amqp+ssl://` addresses. |
@@ -23,7 +23,7 @@ Configure SASL authentication under `amqp1.<name>.sasl` instead of embedding cre
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `mechanism` | Required | SASL mechanism: `anonymous`, `plain`, `external`, or `xoauth2`. |
-| `username` | Empty | Username for `plain` (required) or `xoauth2`. |
+| `username` | Empty | Required for `plain` and `xoauth2`. |
 | `password` | Empty | Password for `plain`. |
 | `identity` | Empty | Authorization identity for `external`. |
 | `token` | Empty | Bearer token for `xoauth2` (required). |
@@ -155,31 +155,34 @@ jobs:
 
 ## Pipeline Options
 
-Each pipeline under `jobs.pipelines.<name>.config` requires `connection` and at least one of `address`, `sender`, or `receiver`. Omitting `receiver.address` and `address` creates a publish-only pipeline (`jobs.Resume` and `jobs.Pause` return an error). Omitting `sender.address` and `address` with `sender.anonymous: false` creates a consume-only pipeline (`jobs.Push` returns an error).
+Each pipeline under `jobs.pipelines.<name>.config` requires a named `connection`. Set a shared `address`, a `sender.address`, a `receiver.address`, or `sender.anonymous: true`.
+
+- For a publish-only pipeline, omit both `receiver.address` and `address`. Keep that pipeline out of `jobs.consume`. Without a receiver, `jobs.Resume` and `jobs.Pause` return an error.
+- For a consume-only pipeline, omit both `sender.address` and `address` and keep `sender.anonymous: false`. Without a sender, `jobs.Push` and operations that republish a job fail.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `connection` | Required | Name of a connection section under `amqp1`. |
 | `address` | Empty | Shared AMQP 1.0 address for both sender and receiver links when side-specific addresses are empty. |
-| `priority` | `10` | Default job priority when `rr_priority` is absent or zero in a message (`>= 0`). |
-| `prefetch` | `10` | Receiver link flow credit and local queue limit (`0` uses `10`). |
+| `priority` | `10` | Set a nonnegative priority. Pushed jobs with zero priority inherit the pipeline priority. For incoming AMQP messages, the driver uses this default if `rr_priority` is absent and keeps an explicit `0`. |
+| `prefetch` | `10` | Receiver link credit (`0` uses `10`). The [shared local queue](overview-queues.md) uses `jobs.pipeline_size`. |
 | `redial_timeout` | `60` | Maximum exponential-backoff reconnect time in seconds before emitting a pipeline restart command (`0` uses `60`). |
 | `sender` | Default object | Sender link configuration. |
 | `receiver` | Default object | Receiver link configuration. |
 
 ### Sender
 
-Configure outbound link behavior under `jobs.pipelines.<name>.config.sender`. RoadRunner sets `MessageHeader.Priority` explicitly to OASIS default `4` and sets `ContentType` to `application/json`.
+Configure outbound link behavior under `jobs.pipelines.<name>.config.sender`. RoadRunner sets `MessageHeader.Priority` explicitly to OASIS default `4` and sets `ContentType` to `application/octet-stream`.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `address` | `config.address` | Target address for outgoing messages. Overrides top-level `address`. |
-| `anonymous` | `false` | Attaches an anonymous sender (`target=""`) and routes each message using the `x-to` header or fallback `sender.address`. The `x-to` header is removed before sending. |
+| `anonymous` | `false` | Attaches an anonymous sender (`target=""`) and routes each message using one nonempty `x-to` value. Without it, the driver uses `sender.address` or `config.address` and fails the push if neither is set. The `x-to` header is removed before sending. |
 | `capabilities` | `["queue"]` | Target capabilities sent during attach for non-anonymous senders. Set `[]` to omit capabilities. |
 | `durability` | `none` | Target terminus durability policy: `none`, `configuration`, or `unsettled_state`. |
 | `durable` | `true` | Marks outbound AMQP messages as durable. |
 | `ttl` | `0s` | Optional AMQP message TTL duration (`>= 0s`). |
-| `delay_annotation` | `x-opt-delivery-time` | Annotation key and value encoding for delayed jobs: `x-opt-delivery-time` (`int64` UTC epoch ms), `x-opt-delivery-delay` (`int64` ms), `x-opt-scheduled-enqueue-time` (timestamp), or `none`. |
+| `delay_annotation` | `x-opt-delivery-time` | Use `x-opt-delivery-time` (`int64` UTC epoch ms), `x-opt-delivery-delay` (`int64` ms), `x-opt-scheduled-enqueue-time` (timestamp), or `none` (rejects jobs with a positive delay). |
 
 {% hint style="info" %}
 Non-anonymous sender and receiver links default `capabilities` to `["queue"]` so brokers such as Apache ActiveMQ Artemis create ANYCAST point-to-point addresses by default, while RabbitMQ 4.x ignores it on explicit paths. Set `capabilities: []` on topic or multicast addresses where no capability should be sent.
@@ -197,28 +200,30 @@ Configure inbound link behavior under `jobs.pipelines.<name>.config.receiver`.
 | `expiry_policy` | `session_end` | Source terminus expiry policy: `link_detach`, `session_end`, `connection_close`, or `never`. |
 | `link_name` | `roadrunner-<uuid>` | Receiver link name sent during AMQP attach. |
 | `selector` | Empty | SQL-style AMQP 1.0 selector filter expression (`apache.org:selector-filter:string`). |
-| `requeue_on_fail` | `false` | Settles worker `nack` calls with `Modified(DeliveryFailed=true)` when `true` instead of `Rejected`. |
+| `requeue_on_fail` | `false` | If RoadRunner cannot run a job, it requests redelivery when this option is `true` and rejects the job when it is `false`. An explicit PHP `nack()` uses its own redelivery argument. |
 
 ## Delivery, Settlement, and Reconnection
 
-With manual acknowledgment (`auto_ack: false`), deliveries remain unsettled until the worker responds:
+With manual acknowledgment (`auto_ack: false` on the job), deliveries remain unsettled until the worker responds.
 
-- `Ack` settles the AMQP delivery with `Accepted`.
-- `Nack` calls `NackWithOptions` using `receiver.requeue_on_fail`: it sends `Modified(DeliveryFailed=true)` when `true` and `Rejected` when `false`.
-- `NackWithOptions` with `requeue: true` and a positive `delay` republishes the job with that delay and accepts the original delivery.
-- `Requeue` republishes the message with updated headers and delay, then settles the original delivery with `Accepted` (falling back to `Modified(DeliveryFailed=true)` if republishing fails).
+- `ack()` accepts the delivery.
+- `nack()` rejects the delivery by default. If the worker requests redelivery without a delay, the driver sends `Modified(DeliveryFailed=true)`.
+- A request for redelivery with a positive delay requires a sender. The driver republishes the job with the delay and accepts the original delivery.
+- `requeue()` republishes the job with updated headers and an optional delay, then accepts the original delivery. If republishing fails, the driver requests redelivery with `Modified(DeliveryFailed=true)`.
 
-When `auto_ack: true` is set, the listener accepts the message before queuing it for PHP and skips broker disposition during worker settlement, `Pause`, and reconnection.
+With automatic acknowledgment (`auto_ack: true` on the job), the listener attempts to accept the message before it queues the job for PHP. The worker cannot change the original broker disposition.
 
 `jobs.Pause` detaches the receiver link, releases prefetched broker deliveries, releases unstarted manual-ack jobs in RoadRunner's local queue with `Released`, keeps unstarted `auto_ack` jobs in the local queue, and leaves the connection and sender active so `jobs.Push` keeps working. Calling `jobs.Resume` re-attaches a new receiver session and link.
 
 When a connection or link closes unexpectedly, RoadRunner stops the active listener, drops unsettled manual-ack items bound to the closed link from its local queue so the broker redelivers them, retries connection and link setup using exponential backoff up to `redial_timeout` (with each dial attempt capped at `10s`), restores the receiver link if the pipeline was consuming, and emits a pipeline restart event if backoff expires.
 
-When consuming messages from external AMQP 1.0 or JMS producers without `rr_*` headers, RoadRunner joins multi-chunk `Data` sections, falls back to `Value` binary or string payloads (such as JMS `TextMessage`), resolves the job ID from `rr_id`, `Properties.MessageID`, or a new UUID, defaults missing `rr_job` to `auto`, and maps standard scalar, symbol, UUID, binary, and timestamp `ApplicationProperties` into job headers.
+For messages from external AMQP 1.0 or JMS producers, RoadRunner joins the `Data` sections. If the message contains no `Data`, it reads a binary or string `Value` such as a JMS `TextMessage`. RoadRunner uses `rr_id`, then `Properties.MessageID`, then a generated UUID as the job ID. If `rr_job` is missing or empty, it uses `deduced_by_rr` as the job name. It maps scalar, symbol, UUID, binary, and timestamp `ApplicationProperties` into job headers.
+
+In `spiral/roadrunner-jobs` v4.8.0, `getDriver()` returns `Driver::Unknown` for AMQP 1.0 tasks. Use `getPipeline()` to identify the pipeline. You can receive and acknowledge these tasks.
 
 ## Runtime Declaration
 
-You can declare `amqp1` pipelines dynamically over RPC with `jobs.Declare`. Pass `driver: "amqp1"` and flat string options (comma-separated strings for capability lists and Go durations such as `"30s"` for `sender_ttl`).
+To declare a pipeline at runtime, call `jobs.Declare` with a `pipeline` map. Set `driver` to `amqp1` and supply a unique `name`. Use flat string options in this map. Separate capabilities with commas and specify `sender_ttl` as a Go duration such as `30s`.
 
 | Key | Corresponding Pipeline Option |
 | --- | --- |
@@ -242,6 +247,8 @@ You can declare `amqp1` pipelines dynamically over RPC with `jobs.Declare`. Pass
 | `selector` | `receiver.selector` |
 | `requeue_on_fail` | `receiver.requeue_on_fail` |
 
+This example uses the `artemis` connection from the ActiveMQ Artemis configuration above. It calls `jobs.Resume` to start the receiver because `dynamic-tasks` is absent from `jobs.consume`.
+
 {% code title="declare.php" %}
 
 ```php
@@ -251,15 +258,20 @@ declare(strict_types=1);
 
 use Spiral\Goridge\RPC\RPC;
 
+require __DIR__ . '/vendor/autoload.php';
+
 $rpc = RPC::create('tcp://127.0.0.1:6001');
 $rpc->call('jobs.Declare', [
-    'driver' => 'amqp1',
-    'name' => 'dynamic-tasks',
-    'connection' => 'artemis',
-    'address' => 'dynamic-tasks',
-    'prefetch' => '10',
-    'delay_annotation' => 'x-opt-delivery-time',
+    'pipeline' => [
+        'driver' => 'amqp1',
+        'name' => 'dynamic-tasks',
+        'connection' => 'artemis',
+        'address' => 'dynamic-tasks',
+        'prefetch' => '10',
+        'delay_annotation' => 'x-opt-delivery-time',
+    ],
 ]);
+$rpc->call('jobs.Resume', ['pipelines' => ['dynamic-tasks']]);
 ```
 
 {% endcode %}
