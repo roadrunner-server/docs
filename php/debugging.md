@@ -26,7 +26,7 @@ rpc:
 server:
    command: "php worker.php"
    env:
-     XDEBUG_SESSION: 1
+     XDEBUG_SESSION: "1"
 
 http:
    address: "0.0.0.0:8080"
@@ -112,7 +112,7 @@ server:
     command: 'php app.php'
     relay: pipes
     env:
-      XDEBUG_SESSION: 1
+      XDEBUG_SESSION: "1"
 metrics:
     address: '127.0.0.1:2112'
 ```
@@ -124,7 +124,7 @@ Next, create a `Dockerfile` in your project root or copy the following content:
 {% code title="Dockerfile" %}
 
 ```dockerfile
-FROM ghcr.io/roadrunner-server/roadrunner:3.4.0 AS roadrunner
+FROM ghcr.io/roadrunner-server/roadrunner:3.5.0 AS roadrunner
 
 FROM php:8.5-cli-alpine
 

@@ -4,6 +4,8 @@ The Jobs plugin sends tasks to queues and runs them in PHP workers. A producer s
 
 The RoadRunner PHP library provides APIs for both producers and consumers.
 
+Use [`amqp`](amqp.md) for AMQP 0.9.1 and [`amqp1`](amqp1.md) for AMQP 1.0. In `spiral/roadrunner-jobs` v4.8.0, `getDriver()` returns `Driver::Unknown` for AMQP 1.0 tasks. Use `getPipeline()` to identify the pipeline.
+
 ![RR queue](https://github.com/roadrunner-server/roadrunner-docs/assets/773481/31f7aed2-efae-4088-8f46-b67b8c04a3dd)
 
 ## Configuration
@@ -807,7 +809,7 @@ through `Jobs` instance.
 
 To create a new queue, the following types of DTO are available to you:
 
-- `Spiral\RoadRunner\Jobs\Queue\AMQPCreateInfo` for AMQP queues.
+- `Spiral\RoadRunner\Jobs\Queue\AMQPCreateInfo` for AMQP 0.9.1 queues. For AMQP 1.0, use [`jobs.Declare`](amqp1.md#runtime-declaration).
 - `Spiral\RoadRunner\Jobs\Queue\BeanstalkCreateInfo` for Beanstalk queues.
 - `Spiral\RoadRunner\Jobs\Queue\MemoryCreateInfo` for in-memory queues.
 - `Spiral\RoadRunner\Jobs\Queue\SQSCreateInfo` for SQS queues.

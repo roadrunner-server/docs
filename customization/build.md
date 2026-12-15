@@ -14,7 +14,7 @@ This TOML configuration selects a minimal HTTP server. Keep all RoadRunner plugi
 
 ```toml
 [roadrunner]
-ref = "v3.0.0"
+ref = "v3.5.0"
 
 [github]
 base_url = "https://github.com"
@@ -48,6 +48,26 @@ mode = "production"
 Velox includes `informer` and `resetter` automatically from the downloaded RR `go.mod`. Do not add them to `[plugins]`. Velox warns and ignores those entries.
 
 List each plugin module once. Custom plugins must export a `Plugin` type from the module root.
+
+### Plugins in v3.5.0
+
+The full Velox v3.5.0 sample includes [HTTP compression](../http/compression.md) and [AMQP 1.0](../queues/amqp1.md). To add both to the minimal HTTP build above, append these sections to `velox.toml`.
+
+```toml
+[plugins.compression]
+module_name = "github.com/roadrunner-server/compression/v6"
+tag = "latest"
+
+[plugins.jobs]
+module_name = "github.com/roadrunner-server/jobs/v6"
+tag = "latest"
+
+[plugins.amqp1]
+module_name = "github.com/roadrunner-server/amqp1/v6"
+tag = "latest"
+```
+
+In an existing build, remove `[plugins.gzip]` and `[plugins.zstd]`. Use `[plugins.compression]` and update [the middleware list](../http/compression.md#migration-from-gzip-and-zstd). Keep `[plugins.amqp]` if you use AMQP 0.9.1.
 
 ### Options
 
@@ -113,7 +133,7 @@ To download from GitHub Enterprise, set `[github] base_url` to your host, such a
 
 ## Building
 
-Use Go `1.27.1` for this example. Install Velox v3:
+Use Go `1.27.5` or later for this example. Install Velox v3 with the following command.
 
 {% code title="go install" %}
 
