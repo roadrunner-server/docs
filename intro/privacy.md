@@ -2,7 +2,7 @@
 
 RoadRunner is a self-hosted application server. The operator is the person or organization that runs RoadRunner and controls the data it processes.
 
-By default, RoadRunner sends no application data, credentials, logs, or telemetry to Spiral Scout or the RoadRunner maintainers.
+RoadRunner does not send any data to Spiral Scout or the RoadRunner maintainers.
 
 ## Request data
 
