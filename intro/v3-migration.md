@@ -2,15 +2,15 @@
 
 This guide lists the major upgrade steps from RoadRunner v2025 with v5 plugins to RoadRunner v3 with v6 plugins. The linked reference pages contain the configuration examples and full behavior descriptions. See the [v3 release notes](../releases/v3-0-0.md) for new features.
 
-Keep `version: "3"` at the root of `.rr.yaml`. Source builds require Go 1.27 or later.
+Keep `version: "3"` at the root of `.rr.yaml`. Check the [Go version for your source build](install.md#requirements).
 
 ## Application and Configuration Changes
 
 | Area | Upgrade action |
 | --- | --- |
-| HTTP middleware | Requests enter middleware from left to right. Reverse an existing v5 list to keep its execution order. See [Middleware order](../http/http.md#middleware-order). |
+| HTTP middleware | Reverse the v5 list to keep its [execution order](../http/http.md#middleware-order). In v3.5.0 and later, replace `gzip` and `zstd` with one [`compression` entry](../http/compression.md#migration-from-gzip-and-zstd). |
 | HTTP/2 | Use HTTP/2 prior knowledge for cleartext connections. HTTP/1.1 `Upgrade: h2c` is no longer supported. See [HTTP/2](../http/http.md#http2). |
-| AMQP | Move broker settings to named connections. Set `config.connection` for each pipeline. Move exchange and queue settings into their nested sections and remove AMQP `config.version`. See [RabbitMQ](../queues/amqp.md). |
+| AMQP 0.9.1 | Keep `driver: amqp`. Move broker settings to named connections. Set `config.connection` for each pipeline. Move exchange and queue settings into their nested sections and remove AMQP `config.version`. See [RabbitMQ](../queues/amqp.md). |
 | Logging | Replace `file_logger_options` with `output`. Use an external tool for log rotation. Update JSON parsers for `time` and uppercase levels. Output is asynchronous; a full queue drops new records. See [Logger](../lab/logger.md). |
 | Tracing | Replace the removed Zipkin exporter with OTLP. Use the server span to measure request latency; middleware spans end before the next handler starts. See [OpenTelemetry](../lab/otel.md). |
 | RPC | Replace MessagePack with a supported codec. Goridge v4 supports JSON, protobuf, Gob, and raw payloads. See [RPC](../php/rpc.md). |

@@ -30,7 +30,7 @@ The output includes the RoadRunner version, build time, Go version, operating sy
 {% code %}
 
 ```output
-rr version 3.0.0 (build time: <build time>, go1.27.1), OS: linux, arch: amd64
+rr version 3.5.0 (build time: <build time>, go1.27.5), OS: linux, arch: amd64
 ```
 
 {% endcode %}

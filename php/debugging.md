@@ -26,7 +26,7 @@ rpc:
 server:
    command: "php worker.php"
    env:
-     XDEBUG_SESSION: 1
+     XDEBUG_SESSION: "1"
 
 http:
    address: "0.0.0.0:8080"
@@ -113,7 +113,7 @@ server:
     command: 'php app.php'
     relay: pipes
     env:
-      XDEBUG_SESSION: 1
+      XDEBUG_SESSION: "1"
 metrics:
     address: '127.0.0.1:2112'
 ```
