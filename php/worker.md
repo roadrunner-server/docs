@@ -408,8 +408,10 @@ Since RoadRunner 2.0 all warnings send to `STDOUT` will be forwarded to `STDERR`
 
 ## Communication Methods
 
-By default, workers use standard pipes `STDOUT` and `STDERR` to exchange data frames with the RoadRunner server.
-However, in some cases, you may want to use alternative communication methods such as `TCP` or `unix` sockets.
+With the default `pipes` relay, PHP workers read protocol frames from `STDIN` and write them to `STDOUT`.
+Use `STDERR` for logs and diagnostics; it is not part of the frame exchange.
+
+Alternatively, the server can communicate with workers over TCP or Unix sockets.
 
 {% tabs %}
 
