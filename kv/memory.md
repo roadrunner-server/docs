@@ -26,14 +26,12 @@ kv:
 
 {% endcode %}
 
-There are no additional configuration options for this driver. The `in-memory` driver will automatically create callbacks for items with TTL.
+There are no additional configuration options for this driver. The `memory` driver manages item expiration automatically using per-item timers.
 
 ## Expiration
 
-The `kv.MExpire` RPC method takes an absolute RFC 3339 `timeout` timestamp.
+Both `kv.Set` and `kv.MExpire` take an absolute RFC 3339 `timeout` timestamp and preserve sub-second remaining duration without truncating to whole seconds.
 
-{% hint style="warning" %}
-`kv.MExpire` truncates the remaining time to whole seconds. A result of zero or less includes past deadlines and deadlines less than one second ahead when RoadRunner handles the request. In this case, the driver replaces the entry with the request's value and removes its TTL. A request with only a key and timeout can replace an existing value with empty bytes.
-{% endhint %}
-
-Use `kv.Delete` for immediate removal. Do not use past or subsecond deadlines with `kv.MExpire`.
+- `kv.Set`: An empty `timeout` stores a permanent entry and cancels any previous TTL on that key. A `timeout` in the past or at the current time deletes any existing entry and does not store the item.
+- `kv.MExpire`: Updates the expiration deadline of an existing live key while preserving its stored value. A `timeout` in the past or at the current time deletes the key immediately. Missing or already-expired keys are ignored.
+- Reads (`kv.Has`, `kv.MGet`, `kv.TTL`) treat items at or past their deadline as expired immediately.
