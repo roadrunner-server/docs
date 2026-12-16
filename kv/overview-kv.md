@@ -411,7 +411,7 @@ func (r *rpc) MGet(in *kvv1.Request, out *kvv1.Response) error {}
 
 Sets the expiration time for one or more keys in the specified storage.
 
-The `timeout` field is an absolute RFC 3339 timestamp, not a duration in seconds. Read the [memory expiration warning](./memory.md#expiration) before sending deadlines near the current time.
+The `timeout` field is an absolute RFC 3339 timestamp, not a duration in seconds. See [memory expiration behavior](./memory.md#expiration) for how the `memory` driver handles deadlines and missing keys.
 
 {% code %}
 
