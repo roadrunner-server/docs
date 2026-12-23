@@ -1,12 +1,7 @@
 {
-  "minimum-stability": "dev",
-  "prefer-stable": true,
   "require": {
-    "guzzlehttp/guzzle": "^6.5",
-    "nyholm/psr7": "^1.5",
-    "spiral/roadrunner": "^2025.1",
-    "spiral/roadrunner-http": "^2.1",
-    "spiral/roadrunner-worker": "^2.2",
-    "spiral/goridge": "^3.2"
+    "nyholm/psr7": "^1.8",
+    "spiral/roadrunner-http": "^4.1",
+    "spiral/goridge": "^4.0"
   }
 }
