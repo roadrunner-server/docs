@@ -355,7 +355,7 @@ Set `consumer_options.pipelining_strategy: Serial` for topics that need the part
 
 The next record of a partition enters the pipeline after the previous record settles. A record settles when PHP acknowledges it, rejects it without requeue, or when Jobs calls `Nack()` after a worker failure. A requeue keeps the partition blocked until a retry settles, so the retry is always the next record of its partition. A requeue with a delay blocks the partition for that delay. A record that the worker always requeues blocks its partition, and after the current batch it blocks the other partitions of the pipeline. Nack the record without requeue to skip it.
 
-`Serial` preserves partition order, but it does not guarantee redelivery after a worker failure. If a PHP worker exits while processing offset `100`, Jobs can call `Nack()` without a PHP reply, which admits offset `101`. If PHP acknowledges `101` and the consumer group commits offset `102`, the group does not replay offset `100` on restart.
+`Serial` preserves partition order, but it does not guarantee redelivery after a worker failure. By default, if a PHP worker exits while processing offset `100`, Jobs calls `Nack()` without a PHP reply, which admits offset `101`. If PHP acknowledges `101` and the consumer group commits offset `102`, the group does not replay offset `100` on restart. Configure [`consumer_options.retry_on_fail`](#retry-on-failure) to retry protocol-level `Nack()` failures in memory before dropping the record.
 
 The driver polls the next batch after the workers reply to every record of the current batch. The slowest partition limits the throughput of a `Serial` pipeline. Use one pipeline for the ordered topics and another pipeline with the default `FanOut` strategy for the topics that do not need the order.
 
@@ -398,6 +398,43 @@ jobs:
 ```
 
 {% endcode %}
+
+## Retry on Failure
+
+By default, a protocol-level `Nack()` call (for example, when a PHP worker crashes or exits without a reply) skips the Kafka record. Set `consumer_options.retry_on_fail` to retry those records in memory before dropping them.
+
+{% code title=".rr.yaml fragment" %}
+
+```yaml
+jobs:
+  pipelines:
+    events:
+      driver: kafka
+      config:
+        group_options:
+          group_id: my-service
+          block_rebalance_on_poll: true
+        consumer_options:
+          topics: [ "events" ]
+          pipelining_strategy: Serial
+          retry_on_fail:
+            max_retries: 3
+            delay: 5s
+```
+
+{% endcode %}
+
+Options under `consumer_options.retry_on_fail`:
+
+- `max_retries` (`int`, required): Maximum number of retries after the initial failure. Must be `1` or greater.
+- `delay` (`duration`, optional, default `5s`): Delay before each retry. Negative values fail startup, and positive values below `100ms` fail startup.
+
+Behavior and safeguards:
+
+- Only protocol-level `Nack()` calls use `retry_on_fail`. Explicit PHP `NackWithOptions(false, ...)` calls still drop the record immediately without retrying.
+- Retries stay in memory and stop after `max_retries` attempts. When retries are exhausted, the driver drops the record and increments `rr_kafka_consumer_nack_dropped_total`.
+- When partitions are revoked (`OnPartitionsRevoked`, `OnPartitionsLost`) or the driver stops, partition leases cancel pending retry timers and reject late `Ack()`, `Requeue()`, `Nack()`, and `NackWithOptions()` calls so offsets are not committed for revoked partitions.
+- RoadRunner logs startup warnings when `retry_on_fail` is used with `FanOut` pipelining (it does not prevent offset skips on restart or rebalance), when the total retry budget exceeds `consumer_options.max_poll_interval` in `Serial` mode, or when the total retry budget exceeds `group_options.rebalance_timeout` with `block_rebalance_on_poll: true` in `Serial` mode.
 
 ## Direct Partitions
 
@@ -457,3 +494,5 @@ When the [Metrics plugin](../lab/metrics.md#kafka-metrics) is enabled, Kafka con
 - `rr_kafka_consumer_partition_offset` (`pipeline`, `topic`, `partition`): Gauge with the last fetched record offset.
 - `rr_kafka_consumer_partition_committed_offset` (`pipeline`, `topic`, `partition`): Gauge with the latest committed offset (emitted only when `group_options` is set).
 - `rr_kafka_consumer_partition_high_watermark` (`pipeline`, `topic`, `partition`): Gauge with the latest observed high watermark offset.
+- `rr_kafka_consumer_nack_requeues_total` (`pipeline`): Counter with the total number of Kafka records requeued after `Nack`.
+- `rr_kafka_consumer_nack_dropped_total` (`pipeline`): Counter with the total number of Kafka records dropped after exhausting `Nack` retries.

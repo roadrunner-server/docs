@@ -173,6 +173,8 @@ Kafka consumer pipelines export Prometheus consumer poll and partition metrics o
 | `rr_kafka_consumer_partition_offset` | Gauge | `pipeline`, `topic`, `partition` | Last fetched record offset for a Kafka partition. |
 | `rr_kafka_consumer_partition_committed_offset` | Gauge | `pipeline`, `topic`, `partition` | Latest committed offset for a Kafka partition (emitted only when `group_options` is set). |
 | `rr_kafka_consumer_partition_high_watermark` | Gauge | `pipeline`, `topic`, `partition` | Latest observed high watermark offset for a Kafka partition. |
+| `rr_kafka_consumer_nack_requeues_total` | Counter | `pipeline` | Total number of Kafka records requeued after Nack. |
+| `rr_kafka_consumer_nack_dropped_total` | Counter | `pipeline` | Total number of Kafka records dropped after exhausting Nack retries. |
 
 See [Kafka](../queues/kafka.md#metrics) for consumer configuration details.
 
@@ -248,7 +250,7 @@ temporal:
     statsd:
       host_port: "127.0.0.1:8125"
       prefix: "samples"
-      flush_interval: 1s
+      flush_interval: 300ms
       flush_bytes: 1432
       tag_format: "datadog"
       tags:
