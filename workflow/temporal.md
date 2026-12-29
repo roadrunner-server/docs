@@ -162,6 +162,17 @@ RoadRunner forwards workflow cancellation reasons between Temporal Server and PH
 - When a PHP workflow cancels an external workflow, RoadRunner passes the `reason` string to Temporal Server.
 - Canceling a child workflow does not forward the parent workflow's cancellation reason.
 
+## TLS and Configuration Validation
+
+Configure TLS settings under `temporal.tls`:
+
+- `key` (`string`, optional) and `cert` (`string`, optional): Paths to the client private key and certificate PEM files. Set both together or omit both.
+- `root_ca` (`string`, optional): Path to a custom root CA PEM file.
+- `server_name` (`string`, optional): Hostname used to verify the server certificate.
+- `use_h2c` (`bool`, default `false`): Enables TLS without mTLS client certificates by skipping client certificate loading.
+
+RoadRunner validates Temporal configuration strictly at startup and rejects invalid TLS PEM files, unmatched `tls.key` and `tls.cert` pairs, negative `cache_size`, `metrics.statsd.flush_interval`, or `metrics.statsd.flush_bytes` values, and unsupported `metrics.driver` or `metrics.prometheus.type` values. When `metrics.statsd.flush_interval` is omitted or zero, the StatsD client defaults to `300ms`.
+
 ## Example
 Integrated workflow server provides the ability to create very complex, long-running activities.
 
